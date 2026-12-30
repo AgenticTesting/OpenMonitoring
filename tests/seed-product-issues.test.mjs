@@ -169,6 +169,25 @@ test('advisories can be corroborated, withdrawn evidence is suppressed and an at
   assert.equal(advisory(official).severity, 'unknown');
 });
 
+test('direct articles replace identical syndicated copies without merging other newsrooms or dates', async () => {
+  const title = 'Study finds chatbot bias';
+  const google = rss([
+    [title + ' - The Verge', 'mirror', 'The Verge'],
+    [title, 'independent', 'Another newsroom'],
+    [title, 'previous', 'The Verge'],
+  ], 'news.google.com').replace('previous</link><pubDate>' + date(), 'previous</link><pubDate>' + date(-90));
+  const cached = await fixture({ 'news.google.com': google });
+  assert.equal(cached.issues.length, 3);
+  const { issues } = await fixture({
+    'news.google.com': google,
+    'www.theverge.com': rss([[title, 'original']], 'www.theverge.com'),
+  }, cached, { now: NOW + 15 * MIN });
+  assert.deepEqual(issues.map(i => i.evidence[0].url).sort(), [
+    'https://news.google.com/independent', 'https://news.google.com/previous', 'https://www.theverge.com/original',
+  ]);
+  assert.ok(issues.every(i => i.verification === 'reported'));
+});
+
 test('AI bias and guardrail failure reporting excludes product launches and rejects off-host URLs', async () => {
   const host = 'news.google.com';
   const feed = rss([['Anthropic AI bypassed safety controls - Publisher', 'one', 'Publisher'],

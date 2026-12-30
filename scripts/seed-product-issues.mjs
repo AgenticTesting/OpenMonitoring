@@ -75,11 +75,22 @@ function compactIssues(byId, now, live, retainedSources) {
   const candidates = [...byId.values()].filter(issue => issue.updatedAt >= now - HISTORY_MS
     || (!['resolved', 'withdrawn'].includes(issue.status) && (live.has(issue.id)
       || (!issue.id.startsWith('report-') && retainedSources.has(issue.evidence[0].publisher)))));
+  // A Google News redirect can mirror a publisher's own feed under a
+  // different URL. Only match articles with the same newsroom, title and
+  // publication instant. Provider incidents can legitimately reuse titles.
+  const articleKey = issue => JSON.stringify([
+    publisherFamilyFor(issue.evidence[0].publisher), issue.startedAt, issue.title,
+  ]);
+  const syndicated = issue => issue.evidence[0].url.startsWith('https://news.google.com/');
+  const direct = new Set(candidates
+    .filter(issue => issue.id.startsWith('report-') && !syndicated(issue))
+    .map(articleKey));
   const priority = issue => Number(['monitoring', 'investigating'].includes(issue.status));
   candidates.sort((a, b) => priority(b) - priority(a) || b.updatedAt - a.updatedAt || a.id.localeCompare(b.id));
   const issues = [];
   let bytes = 0;
   for (const issue of candidates) {
+    if (issue.id.startsWith('report-') && syndicated(issue) && direct.has(articleKey(issue))) continue;
     bytes += Buffer.byteLength(JSON.stringify(issue)) + 1;
     if (bytes > SNAPSHOT_BYTES) break;
     issues.push(issue);
