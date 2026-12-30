@@ -46,7 +46,7 @@ Without account configuration, test logs live only in the current browser profil
 
 Run `npm run typecheck`, `npm run typecheck:api`, `npm run typecheck:convex`, `npm run lint:boundaries` and `npm run test:openmonitoring`. For browser tests, install Chromium with `npx playwright install chromium --only-shell` and run `npm run test:openmonitoring:browser`.
 
-The web entry lives in `src/openmonitoring`. The public API uses generated read-only issue RPCs. The scheduled collector writes source health and issue history to Redis. Authenticated workspaces use Convex and Clerk. Upstream clients and unrelated feeds are excluded from the web release.
+The web entry lives in `src/openmonitoring`. The [issue API](SELF_HOSTING.md#public-data-service) provides read-only access to the public reports. The scheduled collector writes source health and issue history to Redis. Authenticated workspaces use Convex and Clerk. Upstream clients and unrelated feeds are excluded from the web release.
 
 ## License and credits
 

@@ -28,6 +28,9 @@ export default defineConfig({
     __APP_VERSION__: JSON.stringify(pkg.version),
   },
   build: { outDir: resolve('dist'), emptyOutDir: true, target: 'es2022' },
-  server: { fs: { allow: [process.cwd()] } },
+  server: {
+    fs: { allow: [process.cwd()] },
+    watch: { ignored: ['**/src-tauri/target/**'] },
+  },
   plugins: [{ name: 'openmonitoring', configureServer: install, configurePreviewServer: install }],
 });

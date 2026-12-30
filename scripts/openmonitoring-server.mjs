@@ -37,17 +37,17 @@ async function currentSnapshot() {
 
 export async function issueApi(request, response) {
   const { pathname, searchParams } = new URL(request.url, 'http://localhost');
-  if (request.method !== 'GET') return response.writeHead(405, { Allow: 'GET' }).end();
+  response.setHeader('Content-Type', 'application/json; charset=utf-8');
+  response.setHeader('Cache-Control', 'no-store');
+  if (request.method !== 'GET') return response.writeHead(405, { Allow: 'GET' }).end('{}');
   if (!['/api/issues/v1/list-product-issues', '/api/issues/v1/get-product-issue'].includes(pathname)) {
-    return response.writeHead(404).end();
+    return response.writeHead(404).end('{}');
   }
   const id = searchParams.get('id');
   if (pathname.endsWith('/get-product-issue') && (!id || id.length > 256)) {
     return response.writeHead(400).end('{}');
   }
   const data = await currentSnapshot();
-  response.setHeader('Content-Type', 'application/json; charset=utf-8');
-  response.setHeader('Cache-Control', 'no-store');
   if (!data) return response.writeHead(503).end('{}');
   const body = pathname.endsWith('/get-product-issue') ? { issue: data.issues.find((i) => i.id === id) } : data;
   response.end(JSON.stringify(body));

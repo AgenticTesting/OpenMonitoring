@@ -1085,7 +1085,8 @@ describe('public OpenAPI dedupe (real bundle)', () => {
     // 68: InvestigationsService timestamps/counters add 12 more.
     // 69: UserInvestigationVote.updated_at adds 1 more (#11556).
     // 94: IncidentsService timestamps/counters add 25 more (#12538).
-    assert.equal(int64Stats.replacedRefs, 94);
+    // 100: IssuesService adds six shared timestamp fields.
+    assert.equal(int64Stats.replacedRefs, 100);
     // Described int64 fields (own comment + generated warning) keep their
     // comment beside the shared $ref; a regression to zero would silently give
     // back ~4 KB of the scanner budget.
