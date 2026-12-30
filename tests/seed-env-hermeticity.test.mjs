@@ -191,7 +191,8 @@ async function* scanSources() {
         if (err?.code === 'ENOENT') continue;
         throw err;
       }
-      yield [entry, source];
+      // Node's glob returns platform paths. The repository allowlist uses '/'.
+      yield [entry.replaceAll('\\', '/'), source];
     }
   }
 }

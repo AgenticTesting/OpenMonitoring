@@ -39,6 +39,9 @@ function hasHydrationConsumer(source, key) {
 // the hydration-coverage test (which allows them) and the tier-freeloader test
 // (which forbids them from riding in a bundle every client downloads). #5300.
 const PENDING_CONSUMERS = new Set([ 'chokepointBaselines',
+      // The OpenMonitoring dashboard reads the snapshot through IssuesService.
+      // Its compatibility bootstrap key must remain on demand.
+      'productIssues',
       // Legacy public bootstrap/widget contract; the dashboard now uses the
       // source-dated movement RPC. Keep this key on-demand until that contract migrates.
       'crossBorderArrivals',
