@@ -115,6 +115,8 @@ const SOURCE_DOMAIN_MATCHERS = [
 // fails the build instead of silently becoming "geopolitics".
 const SOURCE_DOMAIN_OVERRIDES = new Map([
   ['bugzilla.mozilla.org', 'technology'],
+  ['www.openwright.ai', 'technology'],
+  ['www.worlddigitalreport.com', 'technology'],
   ['learn.microsoft.com', 'technology'],
   ['www.saferproducts.gov', 'technology'],
   ['data.fieldmaps.io', 'geopolitics'],
@@ -254,6 +256,8 @@ const SOURCE_DOMAIN_OVERRIDES = new Map([
 // as the visible provider title.
 const SOURCE_NAME_OVERRIDES = new Map([
   ['bugzilla.mozilla.org', 'Mozilla Bugzilla'],
+  ['www.openwright.ai', 'OpenWright.AI'],
+  ['www.worlddigitalreport.com', 'WorldDigitalReport.com'],
   ['learn.microsoft.com', 'Microsoft Windows release health'],
   ['www.saferproducts.gov', 'U.S. Consumer Product Safety Commission (CPSC)'],
   ['interactives.cnas.org', 'CNAS Sovereign AI Index'],
