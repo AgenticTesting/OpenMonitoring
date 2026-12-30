@@ -1,11 +1,12 @@
 name: New Data Source
-description: Suggest a new RSS feed, API, or map layer
+description: Suggest a public source of technology issues or regional impact data
 labels: ["data-source"]
 body:
   - type: markdown
     attributes:
       value: |
-        World Monitor aggregates hundreds of feeds and data layers. Suggest a new one!
+        Suggest an attributable source for the OpenMonitoring issue feed or impact map.
+        Share public links only. Do not include credentials, private QA records or signed URLs.
 
   - type: dropdown
     id: type
@@ -16,22 +17,28 @@ body:
         - RSS / News feed
         - API integration
         - Map layer (geospatial data)
-        - Live video stream
+        - Public issue tracker
+        - Security advisory or incident disclosure
+        - Recall or regulatory notice
         - Status page
         - Other
     validations:
       required: true
 
   - type: dropdown
-    id: variant
+    id: category
     attributes:
-      label: Target variant
-      description: Which variant should this appear in?
+      label: Issue category
+      description: Which type of problem does the source document?
       options:
-        - Full (Geopolitical)
-        - Tech (Startup)
-        - Finance
-        - All variants
+        - Service outages
+        - Software bugs and crashes
+        - Security incidents and data breaches
+        - AI failures and bias
+        - Hardware faults and recalls
+        - Production and deployment problems
+        - Network disruptions
+        - Multiple categories
     validations:
       required: true
 
@@ -40,7 +47,7 @@ body:
     attributes:
       label: Source name
       description: Name of the source or organization.
-      placeholder: e.g. RAND Corporation, CoinDesk, USGS
+      placeholder: e.g. Mozilla Bugzilla or a provider status page
     validations:
       required: true
 
@@ -66,4 +73,4 @@ body:
     id: notes
     attributes:
       label: Additional notes
-      description: Any details about rate limits, authentication requirements, data format, or category placement.
+      description: Include update frequency, licensing, geographic coverage, rate limits and access requirements if known.

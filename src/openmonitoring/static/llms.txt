@@ -1,0 +1,8 @@
+# OpenMonitoring
+
+> A public map of reported software, service and hardware issues with private workspaces for quality assurance.
+
+- [Dashboard](/dashboard): Explore outages, software faults, security incidents, AI failures, hardware defects, production issues and network disruptions.
+- [Source code and configuration](https://github.com/AgenticTesting/OpenMonitoring): Set up the dashboard, providers and private testing.
+
+Reports link to their source. Evidence labels distinguish reporting from acknowledgement. The map only includes documented locations. Personal and team tests remain private.

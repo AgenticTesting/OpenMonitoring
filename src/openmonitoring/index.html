@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#090f15">
+  <title>OpenMonitoring · Global technology issues</title>
+  <meta name="description" content="Track outages, bugs, crashes, security incidents and AI failures worldwide. Investigate the evidence, reproduce issues and verify fixes.">
+  <meta property="og:title" content="OpenMonitoring — Global software and hardware issues">
+  <meta property="og:description" content="Explore technology failures on a live map. Inspect source reports and test fixes in your private QA workspace.">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="/mark.svg">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="./dashboard.css">
+</head>
+<body>
+  <header class="mast">
+    <a class="brand" href="/" aria-label="OpenMonitoring home"><img src="/mark.svg" alt="">Open<span>Monitoring</span></a>
+    <label class="search"><span data-icon="search"></span><input type="search" id="search" placeholder="Search brands, products or issues" aria-label="Search brands, products or issues" autocomplete="off"><kbd>/</kbd></label>
+    <button id="sources" class="quiet"><i class="light"></i><span id="feed-status">Connecting</span></button>
+    <button id="workspace" class="primary"><span data-icon="workspace"></span>My workspace</button>
+  </header>
+  <noscript>Enable JavaScript to explore reported technology failures, inspect evidence and verify fixes.</noscript>
+  <main>
+    <section class="toolbar" aria-label="Issue filters">
+      <h1>Global overview</h1>
+      <div class="filters">
+        <label><span data-icon="globe"></span><select id="region" aria-label="Affected region"><option value="">Worldwide</option></select></label>
+        <label><span data-icon="bars"></span><select id="severity" aria-label="Severity"><option value="">All severities</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option><option>Unknown</option></select></label>
+        <label><span data-icon="pulse"></span><select id="state" aria-label="Status"><option value="">All statuses</option><option value="active">Active</option><option>Reported</option><option>Investigating</option><option>Monitoring</option><option>Resolved</option></select></label>
+        <label><span data-icon="clock"></span><select id="time" aria-label="Updated within"><option value="1">Last 24 hours</option><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="0">All history</option></select></label>
+        <button class="icon-button" title="Reset filters" aria-label="Reset filters" id="clear"><span data-icon="reset"></span></button>
+      </div>
+    </section>
+    <div class="notice" id="notice" role="status" hidden></div>
+    <div class="metrics" id="metrics" aria-label="Filtered issue counts"></div>
+    <div class="layout">
+      <div class="geo-column">
+        <section class="surface geography" aria-label="Global issue map">
+          <div class="map-heading">
+            <h2><span data-icon="globe"></span>Impact map</h2>
+            <span class="sub" id="mapped"></span>
+            <button class="icon-button" id="expand" aria-label="Expand map" title="Expand map"><span data-icon="expand"></span></button>
+          </div>
+          <div id="map" tabindex="0" aria-label="Reported impact locations. Drag to pan, use plus or minus to zoom, or select an issue from the feed."></div>
+          <div class="controls">
+            <button id="zoom-in" aria-label="Zoom in" title="Zoom in"><span data-icon="plus"></span></button>
+            <button id="zoom-out" aria-label="Zoom out" title="Zoom out"><span data-icon="minus"></span></button>
+            <button id="recenter" aria-label="Reset map view" title="Reset map view"><span data-icon="target"></span></button>
+          </div>
+          <span id="map-tooltip" role="tooltip" hidden></span>
+          <div class="legend"><span><i></i>Critical</span><span><i></i>High</span><span><i></i>Medium</span><span><i></i>Low</span><span><i></i>Unknown</span></div>
+          <div id="map-info" hidden></div>
+        </section>
+        <section class="surface layers">
+          <div class="row"><h2>Issue categories</h2><button class="text-button" id="all-categories">Show all</button></div>
+          <div id="categories"></div>
+        </section>
+      </div>
+      <section class="surface feed">
+        <div class="row">
+          <h2>Issue feed <span id="total"></span></h2>
+          <label class="sort"><span data-icon="sort"></span><select id="order" aria-label="Sort issues"><option value="updated">Latest updates</option><option value="new">Newest reports</option><option value="severity">Highest severity</option></select></label>
+        </div>
+        <div id="selection" hidden></div>
+        <div id="list" aria-label="Issues" aria-live="polite"><p class="empty">Collecting provider reports…</p></div>
+      </section>
+    </div>
+  </main>
+  <footer><span id="timestamp">Waiting for source data</span><button class="quiet" id="about">About &amp; sources</button><a href="https://github.com/AgenticTesting/OpenMonitoring" rel="noreferrer" target="_blank">Source code ↗</a></footer>
+  <dialog id="detail" aria-labelledby="detail-title"></dialog>
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>

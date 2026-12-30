@@ -560,6 +560,8 @@ const HOST_ORIGINS = Object.freeze({
   'bitcoinmagazine.com': 'US',
   'bitbucket.status.atlassian.com': 'AU',
   'bothsidesofthetable.com': 'US',
+  'bugzilla.mozilla.org': 'US',
+  'learn.microsoft.com': 'US',
   'breakingdefense.com': 'US',
   'budgetlab.yale.edu': 'US',
   'calgaryherald.com': 'CA',

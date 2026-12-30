@@ -1967,6 +1967,7 @@ describe("account deletion registry is enforced, not documentation", () => {
   // `delete` targets erased by a dedicated stepper instead of the generic
   // personal-table walk. Adding one here is a deliberate, reviewable act.
   const DEDICATED_DELETE_STEPS = new Set([
+    "qaWorkspaces", "qaMembers", "qaIssues", "qaEvents", "qaInvites", // eraseQaWorkspaces and eraseEmailKeyedRows
     "followedCountries",          // eraseFollows: also decrements country aggregates
     "businessProGrants",          // eraseGrants: owner vs invitee, recomputes seats
     "teamDashboards",             // eraseOwnedTeamDashboards: the owner's business teams only

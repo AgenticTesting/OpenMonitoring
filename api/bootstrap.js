@@ -1,4 +1,5 @@
 import { restoreWildfireBootstrapMetadata, sanitizeBootstrapValue, withoutRevokedCyberSources } from './_bootstrap-public-payload.js';
+import { decodeProductIssues, withoutRevokedProductIssues } from './_product-issues.js';
 import { validateImfDataset } from './_imf-dataset.js';
 import { stripTrailingSlashes } from './_strip-trailing-slashes.js';
 
@@ -92,6 +93,10 @@ const TIER_CDN_CACHE = {
 // budget guarantees the shield outlives a complete seed cycle.
 // tests/bootstrap-on-demand-cache-budget.test.mts enforces the ceiling.
 const ON_DEMAND_CACHE_PROFILES = {
+  productIssues: {
+    browser: 'max-age=30, stale-while-revalidate=60, stale-if-error=60',
+    cdn: 'public, s-maxage=60, stale-while-revalidate=60, stale-if-error=120',
+  },
   gridDisruptionClock: {
     browser: 'max-age=60, stale-while-revalidate=60, stale-if-error=60',
     cdn: 'public, s-maxage=300, stale-while-revalidate=60, stale-if-error=120',
@@ -560,7 +565,8 @@ export default async function handler(req, ctx) {
       && !cached.has(BOOTSTRAP_CACHE_KEYS.canadaAlerts)
       ? canadaAlertsCutoverFallbackValue(cached)
       : cached.get(keys[i]);
-    const val = raw === undefined ? undefined : validateImfDataset(names[i], raw);
+    const val = names[i] === 'productIssues' ? decodeProductIssues(raw)
+      : raw === undefined ? undefined : validateImfDataset(names[i], raw);
     if (val !== undefined) {
       data[names[i]] = sanitizeBootstrapValue(names[i], val);
     } else {
@@ -568,14 +574,19 @@ export default async function handler(req, ctx) {
     }
   }
 
-  if (data.cyberIncidents !== undefined) {
+  if (data.cyberIncidents !== undefined || data.productIssues !== undefined) {
     const revoked = await readRevokedDigestUrls();
-    if (revoked) {
-      data.cyberIncidents = withoutRevokedCyberSources(data.cyberIncidents, revoked);
-    } else {
-      // A suppression list that cannot be read must not be assumed empty.
-      delete data.cyberIncidents;
-      missing.push('cyberIncidents');
+    for (const key of ['cyberIncidents', 'productIssues']) {
+      if (data[key] === undefined) continue;
+      if (revoked) {
+        data[key] = key === 'cyberIncidents'
+          ? withoutRevokedCyberSources(data[key], revoked)
+          : withoutRevokedProductIssues(data[key], revoked);
+      } else {
+        // A suppression list that cannot be read must not be assumed empty.
+        delete data[key];
+        missing.push(key);
+      }
     }
   }
 

@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { dirname, relative, resolve } from 'node:path';
+import { dirname, relative as nativeRelative, resolve, sep } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { sourceBootstrapsTsx } from './helpers/tsx-bootstrap.mjs';
+
+// Service registry paths use POSIX separators even in a Windows checkout.
+const relative = (root, file) => nativeRelative(root, file).split(sep).join('/');
 
 import {
   CONFIGURATION_DRIFT_EXIT_CODE,
@@ -1094,6 +1097,8 @@ describe('planned Railway service lifecycle', () => {
       // Tech granted commercial use. Leaving it planned would exempt a live
       // cron from the watch-path and deploy-drift checks.
       'seed-market-quotes',
+      // The OpenMonitoring fork includes the worker but has no provisioned Railway service.
+      'seed-product-issues',
       // seed-media-framing (#11384) is deliberately ABSENT now: #11534 landed
       // it planned until the Railway service existed, and service
       // e4e23fc3-528c-4c6a-b8f1-f9751ea9169b now runs
@@ -1503,7 +1508,7 @@ describe('closure detection layers', () => {
       );
       assert.equal(contract.hasTsx, true, 'this image installs tsx and sets NODE_OPTIONS');
       assert.ok(
-        contract.dynamicRoots.some((dir) => dir.endsWith('/server')),
+        contract.dynamicRoots.some((dir) => dir.endsWith(sep + 'server')),
         'server/ is COPYd into this image, so dynamic imports can land there',
       );
     });

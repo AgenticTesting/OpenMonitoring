@@ -1,4 +1,14 @@
-# Architecture
+# OpenMonitoring architecture
+
+The dashboard in `src/openmonitoring` renders the map and feed from one public issue snapshot. Vite builds that entry and its static assets. The expanded map loads MapLibre and deck.gl on demand. The [source inventory](SOURCES.md) describes how records enter the snapshot, their evidence labels and the limits of geographic coverage.
+
+The Node server and Vite use the collector in memory. The hosted API reads a Redis snapshot written by a scheduled collector. Both expose the same two read-only routes under `/api/issues/v1/`. [Self-hosting](SELF_HOSTING.md) covers both configurations.
+
+The QA workspace stores reproduction steps and retest history in the browser by default. Configured installations use Clerk identities and Convex functions in `convex/qaWorkspace.ts`. These functions enforce ownership and team membership. Private data never enters the public collector.
+
+## Upstream reference
+
+The sections below cover the inherited source tree. Only the OpenMonitoring web workflow in section 11 runs for this fork.
 
 > **Inventory ownership**: map layers, services, protos, locales, CI workflows, and freshness sources are defined by their registries. `npm run docs:check` verifies registry and fixed-contract documentation; generated snapshots are refreshed with `npm run docs:stats`.
 >
@@ -46,7 +56,7 @@ World Monitor is a real-time global intelligence dashboard built as a TypeScript
         │ CoinGeck│ │  FRED   │ │ FIRMS   │
         │   ...   │ │   ...   │ │   ...   │
         └─────────┘ └─────────┘ └─────────┘
-           1439 observed source hosts
+           1442 observed source hosts
 ```
 
 **Source files**: `package.json`, `vercel.json`
@@ -390,6 +400,14 @@ Runs before every `git push`:
 ---
 
 ## 11. CI/CD
+
+OpenMonitoring runs the web checks below. Inherited publishing, deployment and upstream-only workflows are archived in `.github/upstream-workflows/`. Their reference table is retained for maintainers of the original components.
+
+| Workflow | Trigger | Checks |
+|----------|---------|--------|
+| `openmonitoring.yml` | Pull requests and pushes to main | TypeScript, browser boundaries, API contracts, source attribution, public issue ingestion, workspace permissions, offline QA, production build and desktop and mobile browser tests. No deployment. |
+
+### Upstream workflow reference
 
 | Workflow | Trigger | Checks |
 |----------|---------|--------|

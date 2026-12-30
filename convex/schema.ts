@@ -47,6 +47,7 @@ import {
 import { entitlementFeaturesValidator } from "./lib/entitlementFeaturesValidator";
 import { teamDashboardLayoutValidator } from "./lib/teamDashboardLayout";
 import { dashboardTabRecordValidator } from "./lib/dashboardTabRecord";
+import { draftFields, qaAction, qaStatus } from "./lib/qa";
 
 // Subscription status enum — maps Dodo statuses to our internal set
 const subscriptionStatus = v.union(
@@ -131,6 +132,26 @@ const companyMonitoringWorkIdentity = {
 };
 
 export default defineSchema({
+  qaWorkspaces: defineTable({
+    ownerId: v.string(), name: v.string(), personal: v.boolean(),
+  }).index("by_owner", ["ownerId", "personal"]),
+  qaMembers: defineTable({
+    space: v.id("qaWorkspaces"), userId: v.string(), label: v.string(),
+  }).index("by_user", ["userId", "space"]).index("by_space", ["space"]),
+  qaInvites: defineTable({
+    space: v.id("qaWorkspaces"), email: v.string(),
+  }).index("by_email", ["email"]).index("by_space", ["space"]),
+  qaIssues: defineTable({
+    ...draftFields, space: v.id("qaWorkspaces"), status: qaStatus,
+    assignee: v.string(), revision: v.number(), updatedAt: v.number(),
+  }).index("by_space", ["space", "updatedAt"]).index("by_source", ["space", "sourceId"]),
+  // Only workspace-local membership IDs are stored in the timeline. Former
+  // members' names and Clerk identifiers disappear with their membership.
+  qaEvents: defineTable({
+    space: v.id("qaWorkspaces"), issue: v.id("qaIssues"), actor: v.id("qaMembers"),
+    action: qaAction, status: qaStatus, at: v.number(), revision: v.number(),
+  }).index("by_issue", ["issue", "revision"]).index("by_space", ["space"]),
+
   userPreferences: defineTable({
     userId: v.string(),
     variant: v.string(),

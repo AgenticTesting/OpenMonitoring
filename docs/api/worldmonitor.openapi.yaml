@@ -22829,6 +22829,182 @@ paths:
                                 oneOf:
                                     - $ref: '#/components/schemas/Error'
                                     - $ref: '#/components/schemas/GatewayError'
+    /api/issues/v1/list-product-issues:
+        get:
+            tags:
+                - IssuesService
+            summary: ListProductIssues
+            description: List reported product issues with source attribution and collection status.
+            operationId: ListProductIssues
+            security: []
+            parameters:
+                - name: jmespath
+                  in: query
+                  description: |-
+                    Optional JMESPath expression applied server-side to project or reduce the JSON response before it is returned (mirrors the MCP jmespath argument). Invalid expressions, expressions larger than 1024 UTF-8 bytes, or projections that exceed the 256 KB output cap return HTTP 400 with a {_jmespath_error, original_keys} envelope. Grammar and worked examples: https://www.worldmonitor.app/docs/mcp-jmespath.
+                  required: false
+                  example: "keys(@)"
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: Successful response
+                    content:
+                        application/json:
+                            example:
+                                "generatedAt": 1717200000000
+                                "issues":
+                                    - "category": "cs.AI"
+                                      "evidence":
+                                          - "publishedAt": 1717200000000
+                                            "publisher": "example"
+                                            "title": "example"
+                                            "url": "https://example.com/worldmonitor"
+                                      "globalImpact": true
+                                      "id": "example-id"
+                                      "locations":
+                                          - "countryCode": "US"
+                                            "label": "example"
+                                            "lat": 40.7128
+                                            "lon": -74.006
+                                            "scope": "example"
+                                "sources":
+                                    - "checkedAt": 1717200000000
+                                      "count": 1
+                                      "lastSuccessAt": 1717200000000
+                                      "name": "WorldMonitor Analyst"
+                                      "status": "example"
+                            schema:
+                                $ref: '#/components/schemas/worldmonitor_issues_v1_ListProductIssuesResponse'
+                "400":
+                    description: Validation error
+                    content:
+                        application/json:
+                            schema:
+                                oneOf:
+                                    - $ref: '#/components/schemas/ValidationError'
+                                    - $ref: '#/components/schemas/JmespathProjectionError'
+                "429":
+                    description: Rate limit exceeded.
+                    headers:
+                        X-RateLimit-Limit:
+                            description: Maximum requests allowed in the active rate-limit window.
+                            schema:
+                                type: string
+                        X-RateLimit-Remaining:
+                            description: Requests remaining in the active rate-limit window.
+                            schema:
+                                type: string
+                        X-RateLimit-Reset:
+                            description: Unix epoch milliseconds when the active rate-limit window resets.
+                            schema:
+                                type: string
+                        Retry-After:
+                            description: Seconds to wait before retrying the request.
+                            schema:
+                                type: string
+                    content:
+                        application/json:
+                            schema:
+                                oneOf:
+                                    - $ref: '#/components/schemas/Error'
+                                    - $ref: '#/components/schemas/RateLimitError'
+                default:
+                    description: Gateway or handler error response.
+                    content:
+                        application/json:
+                            schema:
+                                oneOf:
+                                    - $ref: '#/components/schemas/Error'
+                                    - $ref: '#/components/schemas/GatewayError'
+    /api/issues/v1/get-product-issue:
+        get:
+            tags:
+                - IssuesService
+            summary: GetProductIssue
+            description: Find a product issue by its published identifier.
+            operationId: GetProductIssue
+            security: []
+            parameters:
+                - name: id
+                  in: query
+                  description: Issue identifier returned by ListProductIssues.
+                  required: true
+                  example: "example-id"
+                  schema:
+                    type: string
+                - name: jmespath
+                  in: query
+                  description: |-
+                    Optional JMESPath expression applied server-side to project or reduce the JSON response before it is returned (mirrors the MCP jmespath argument). Invalid expressions, expressions larger than 1024 UTF-8 bytes, or projections that exceed the 256 KB output cap return HTTP 400 with a {_jmespath_error, original_keys} envelope. Grammar and worked examples: https://www.worldmonitor.app/docs/mcp-jmespath.
+                  required: false
+                  example: "keys(@)"
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: Successful response
+                    content:
+                        application/json:
+                            example:
+                                "issue":
+                                    "category": "cs.AI"
+                                    "evidence":
+                                        - "publishedAt": 1717200000000
+                                          "publisher": "example"
+                                          "title": "example"
+                                          "url": "https://example.com/worldmonitor"
+                                    "globalImpact": true
+                                    "id": "example-id"
+                                    "locations":
+                                        - "countryCode": "US"
+                                          "label": "example"
+                                          "lat": 40.7128
+                                          "lon": -74.006
+                                          "scope": "example"
+                            schema:
+                                $ref: '#/components/schemas/worldmonitor_issues_v1_GetProductIssueResponse'
+                "400":
+                    description: Validation error
+                    content:
+                        application/json:
+                            schema:
+                                oneOf:
+                                    - $ref: '#/components/schemas/ValidationError'
+                                    - $ref: '#/components/schemas/JmespathProjectionError'
+                "429":
+                    description: Rate limit exceeded.
+                    headers:
+                        X-RateLimit-Limit:
+                            description: Maximum requests allowed in the active rate-limit window.
+                            schema:
+                                type: string
+                        X-RateLimit-Remaining:
+                            description: Requests remaining in the active rate-limit window.
+                            schema:
+                                type: string
+                        X-RateLimit-Reset:
+                            description: Unix epoch milliseconds when the active rate-limit window resets.
+                            schema:
+                                type: string
+                        Retry-After:
+                            description: Seconds to wait before retrying the request.
+                            schema:
+                                type: string
+                    content:
+                        application/json:
+                            schema:
+                                oneOf:
+                                    - $ref: '#/components/schemas/Error'
+                                    - $ref: '#/components/schemas/RateLimitError'
+                default:
+                    description: Gateway or handler error response.
+                    content:
+                        application/json:
+                            schema:
+                                oneOf:
+                                    - $ref: '#/components/schemas/Error'
+                                    - $ref: '#/components/schemas/GatewayError'
     /api/leads/v1/submit-contact:
         post:
             parameters:
@@ -58570,6 +58746,157 @@ components:
                     format: int64
                     description: 'Warning: Values > 2^53 may lose precision in JavaScript'
             description: UserInvestigationVote summarizes one vote previously cast by the caller.
+        worldmonitor_issues_v1_ListProductIssuesRequest:
+            type: object
+        worldmonitor_issues_v1_ListProductIssuesResponse:
+            type: object
+            properties:
+                issues:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/worldmonitor_issues_v1_ProductIssue'
+                sources:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/worldmonitor_issues_v1_SourceHealth'
+                generatedAt:
+                    type: integer
+                    format: int64
+                    description: 'Snapshot generation time in Unix milliseconds.. Warning: Values > 2^53 may lose precision in JavaScript'
+            description: Latest published snapshot and the source checks that produced it.
+        worldmonitor_issues_v1_ProductIssue:
+            type: object
+            properties:
+                id:
+                    type: string
+                title:
+                    type: string
+                summary:
+                    type: string
+                category:
+                    type: string
+                severity:
+                    type: string
+                status:
+                    type: string
+                verification:
+                    type: string
+                startedAt:
+                    type: integer
+                    format: int64
+                    description: 'Warning: Values > 2^53 may lose precision in JavaScript'
+                updatedAt:
+                    type: integer
+                    format: int64
+                    description: 'Warning: Values > 2^53 may lose precision in JavaScript'
+                products:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/worldmonitor_issues_v1_AffectedProduct'
+                locations:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/worldmonitor_issues_v1_IssueLocation'
+                globalImpact:
+                    type: boolean
+                evidence:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/worldmonitor_issues_v1_IssueEvidence'
+                updates:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/worldmonitor_issues_v1_IssueUpdate'
+                workaround:
+                    type: string
+            description: A public technology issue and its supporting evidence. Times are Unix milliseconds.
+        worldmonitor_issues_v1_AffectedProduct:
+            type: object
+            properties:
+                brand:
+                    type: string
+                name:
+                    type: string
+                version:
+                    type: string
+            description: A product named by a source, with the affected version when known.
+        worldmonitor_issues_v1_IssueLocation:
+            type: object
+            properties:
+                label:
+                    type: string
+                countryCode:
+                    type: string
+                lat:
+                    type: number
+                    format: double
+                lon:
+                    type: number
+                    format: double
+                scope:
+                    type: string
+            description: Location of reported impact. The publisher's location is not evidence of impact.
+        worldmonitor_issues_v1_IssueEvidence:
+            type: object
+            properties:
+                publisher:
+                    type: string
+                url:
+                    type: string
+                publishedAt:
+                    type: integer
+                    format: int64
+                    description: 'Warning: Values > 2^53 may lose precision in JavaScript'
+                title:
+                    type: string
+            description: Attribution for one public report.
+        worldmonitor_issues_v1_IssueUpdate:
+            type: object
+            properties:
+                at:
+                    type: integer
+                    format: int64
+                    description: 'Warning: Values > 2^53 may lose precision in JavaScript'
+                text:
+                    type: string
+                url:
+                    type: string
+            description: A dated change in the reported issue.
+        worldmonitor_issues_v1_SourceHealth:
+            type: object
+            properties:
+                name:
+                    type: string
+                checkedAt:
+                    type: integer
+                    format: int64
+                    description: 'Warning: Values > 2^53 may lose precision in JavaScript'
+                lastSuccessAt:
+                    type: integer
+                    format: int64
+                    description: 'Warning: Values > 2^53 may lose precision in JavaScript'
+                status:
+                    type: string
+                count:
+                    type: integer
+                    minimum: 0
+                    format: int32
+            description: Collection status of a provider. Times are Unix milliseconds, or zero if unknown.
+        worldmonitor_issues_v1_GetProductIssueRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                    maxLength: 256
+                    minLength: 1
+                    description: Issue identifier returned by ListProductIssues.
+            required:
+                - id
+        worldmonitor_issues_v1_GetProductIssueResponse:
+            type: object
+            properties:
+                issue:
+                    $ref: '#/components/schemas/worldmonitor_issues_v1_ProductIssue'
         worldmonitor_leads_v1_SubmitContactRequest:
             type: object
             properties:

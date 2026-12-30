@@ -309,6 +309,8 @@ const RPC_CACHE_TIER: Record<string, CacheTier> = {
   '/api/market/v1/backtest-stock': 'slow',
   '/api/market/v1/list-stored-stock-backtests': 'medium',
   '/api/infrastructure/v1/list-service-statuses': 'slow',
+  '/api/issues/v1/list-product-issues': 'live',
+  '/api/issues/v1/get-product-issue': 'live',
   '/api/seismology/v1/list-earthquakes': 'fast',
   '/api/infrastructure/v1/list-internet-outages': 'slow',
   // Read through the shared public URL; the seed runs every 30 minutes. 'fast'
@@ -657,6 +659,8 @@ export const ACCOUNT_PRIVATE_RPC_PATHS = new Set<string>([
 const ACCOUNT_PRIVATE_SESSION_ERROR = 'Sign in to read account data; an API key cannot select the account';
 
 export const PUBLIC_NO_AUTH_RPC_PATHS = new Set<string>([
+  '/api/issues/v1/list-product-issues',
+  '/api/issues/v1/get-product-issue',
   '/api/scorecard/v1/get-five-factor-scorecard',
   '/api/scorecard/v1/get-bloc-scorecard',
   '/api/scorecard/v1/list-five-factor-scorecards',
@@ -1463,11 +1467,30 @@ export function createDomainGateway(
     // back to a wildcard ACAO, which converted the allowlist into wildcard
     // CORS on the error path. Now we omit CORS headers and surface a 500
     // so the browser blocks any cross-origin read. See issue #3705.
+    // The issue dashboard and these anonymous GETs live on one origin. Keep
+    // that deployment independent of the credentialed app-host allowlist.
+    const publicIssueRead = pathname.startsWith('/api/issues/v1/') && PUBLIC_NO_AUTH_RPC_PATHS.has(pathname);
     let corsHeaders: Record<string, string>;
     try {
-      corsHeaders = isDisallowedOrigin(request)
-        ? getOriginDeniedCorsHeaders(request)
-        : getCorsHeaders(request);
+      if (publicIssueRead) {
+        const origin = request.headers.get('Origin');
+        const site = request.headers.get('Sec-Fetch-Site');
+        if ((origin !== null && origin !== originalUrl.origin) || site === 'cross-site' || site === 'same-site') {
+          emitRequest(403, 'origin_403', null);
+          return Response.json({ error: 'Origin not allowed' }, { status: 403, headers: { 'Cache-Control': 'no-store' } });
+        }
+        corsHeaders = {
+          'Access-Control-Allow-Origin': originalUrl.origin,
+          'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type',
+          'Cross-Origin-Resource-Policy': 'same-origin',
+          'Vary': 'Origin, Sec-Fetch-Site',
+        };
+      } else {
+        corsHeaders = isDisallowedOrigin(request)
+          ? getOriginDeniedCorsHeaders(request)
+          : getCorsHeaders(request);
+      }
     } catch (err) {
       // Pass the Sentry delivery promise through ctx.waitUntil so the
       // Vercel Edge isolate survives long enough to actually flush the
@@ -1490,11 +1513,11 @@ export function createDomainGateway(
       });
     }
 
-    // RFC 9745 policy discovery on every CORS-bearing response, including
+    // RFC 9745 policy discovery on the original API's CORS responses, including
     // 401/403/404/405 early returns. Idempotent if a handler already set
     // rel="deprecation". Absolute URL: api.worldmonitor.app would 404 a
     // root-relative /api-versioning.md.
-    appendDeprecationPolicyLinkToRecord(corsHeaders);
+    if (!publicIssueRead) appendDeprecationPolicyLinkToRecord(corsHeaders);
 
     // OPTIONS preflight must succeed even for origins we refuse on the actual
     // request — otherwise the browser never sends POST/GET and origin_403 is
@@ -1506,7 +1529,7 @@ export function createDomainGateway(
 
     // Origin check — refuse with readable CORS so the browser can surface the
     // 403 instead of an opaque network error (#6411).
-    if (isDisallowedOrigin(request)) {
+    if (!publicIssueRead && isDisallowedOrigin(request)) {
       emitRequest(403, 'origin_403', null);
       return new Response(JSON.stringify({ error: 'Origin not allowed' }), {
         status: 403,
@@ -2453,7 +2476,7 @@ export function createDomainGateway(
     // direct-LLM quota and handler dispatch.
     let matchedHandler = router.match(request);
     let pendingPostToGetCompatError: Response | null = null;
-    if (!matchedHandler && request.method === 'POST') {
+    if (!publicIssueRead && !matchedHandler && request.method === 'POST') {
       if (isPostToGetCompatibleBodySize(request.headers)) {
         const url = new URL(request.url);
         const getProbe = new Request(url.toString(), { method: 'GET', headers: request.headers });
@@ -3208,7 +3231,7 @@ export function createDomainGateway(
     if (extraHeaders) {
       setHeadersFromRecord(mergedHeaders, extraHeaders);
     }
-    appendDeprecationPolicyLink(mergedHeaders);
+    if (!publicIssueRead) appendDeprecationPolicyLink(mergedHeaders);
     if (accountResponseHeaders) {
       setHeadersFromRecord(mergedHeaders, accountResponseHeaders);
     }
@@ -3299,7 +3322,8 @@ export function createDomainGateway(
         // 200 from a trusted-origin browser request could be served to a no-origin scraper,
         // bypassing auth entirely.
         const reqOrigin = request.headers.get('origin') || '';
-        const cdnCache = !hasProFreshCacheAccess && !isPremium && !hasCredentialedNonPublicGet && isAllowedOrigin(reqOrigin)
+        const trustedOrigin = publicIssueRead ? reqOrigin === originalUrl.origin : isAllowedOrigin(reqOrigin);
+        const cdnCache = !hasProFreshCacheAccess && !isPremium && !hasCredentialedNonPublicGet && trustedOrigin
           ? TIER_CDN_CACHE[tier]
           : null;
         mergedHeaders.delete('CDN-Cache-Control');

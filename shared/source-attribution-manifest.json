@@ -989,6 +989,9 @@
           "path": "scripts/cloudflare-cache-rule.mjs"
         },
         {
+          "path": "scripts/lib/product-issue-sources.mjs"
+        },
+        {
           "path": "scripts/seed-internet-outages.mjs"
         },
         {
@@ -1253,6 +1256,9 @@
         },
         {
           "path": "scripts/freeze-github-stars.mjs"
+        },
+        {
+          "path": "scripts/lib/product-issue-sources.mjs"
         },
         {
           "path": "scripts/resolve-railway-reconcile-control.mjs"
@@ -2921,6 +2927,20 @@
       ]
     },
     {
+      "host": "bugzilla.mozilla.org",
+      "provider": "bugzilla.mozilla.org",
+      "kind": "structured",
+      "observed": true,
+      "license": "Public issue metadata subject to Mozilla and contributor terms.",
+      "attribution": "Credit Mozilla Bugzilla and link to each public Firefox defect.",
+      "status": "terms-review",
+      "references": [
+        {
+          "path": "scripts/lib/product-issue-sources.mjs"
+        }
+      ]
+    },
+    {
       "host": "burkina24.com",
       "provider": "burkina24.com",
       "kind": "feed",
@@ -3738,6 +3758,20 @@
       "references": [
         {
           "path": "scripts/shared/news-catalog.json"
+        }
+      ]
+    },
+    {
+      "host": "cpsc.gov",
+      "provider": "cpsc.gov",
+      "kind": "structured",
+      "observed": true,
+      "license": "Excluded: recall notice link targets.",
+      "attribution": "Credit the US Consumer Product Safety Commission via its SaferProducts.gov dataset.",
+      "status": "excluded",
+      "references": [
+        {
+          "path": "scripts/lib/product-issue-sources.mjs"
         }
       ]
     },
@@ -4792,12 +4826,15 @@
     {
       "host": "discordstatus.com",
       "provider": "discordstatus.com",
-      "kind": "operational-status",
+      "kind": "operational-status+structured",
       "observed": true,
       "license": "Provider terms for this service-status endpoint; verify before redistribution",
       "attribution": "Credit discordstatus.com and link to the original service-status endpoint.",
       "status": "terms-review",
       "references": [
+        {
+          "path": "scripts/lib/product-issue-sources.mjs"
+        },
         {
           "path": "server/worldmonitor/infrastructure/v1/list-service-statuses.ts"
         }
@@ -6842,7 +6879,13 @@
           "path": "scripts/generate-airline-codes.mjs"
         },
         {
+          "path": "scripts/lib/product-issue-sources.mjs"
+        },
+        {
           "path": "scripts/mcp-tool-canary.mjs"
+        },
+        {
+          "path": "scripts/seed-product-issues.mjs"
         },
         {
           "path": "scripts/seed-research.mjs"
@@ -8588,6 +8631,20 @@
       ]
     },
     {
+      "host": "learn.microsoft.com",
+      "provider": "learn.microsoft.com",
+      "kind": "structured",
+      "observed": true,
+      "license": "Microsoft Learn terms apply to Windows issue metadata and advisories.",
+      "attribution": "Credit Microsoft and link to the original Windows release health notice.",
+      "status": "terms-review",
+      "references": [
+        {
+          "path": "scripts/lib/product-issue-sources.mjs"
+        }
+      ]
+    },
+    {
       "host": "lecalame.info",
       "provider": "lecalame.info",
       "kind": "feed",
@@ -9099,6 +9156,9 @@
       "references": [
         {
           "path": "scripts/ais-relay.cjs"
+        },
+        {
+          "path": "scripts/openmonitoring-server.mjs"
         },
         {
           "path": "server/worldmonitor/research/v1/list-tech-events.ts"
@@ -10182,6 +10242,9 @@
       "references": [
         {
           "path": "scripts/lib/google-news-article-link.cjs"
+        },
+        {
+          "path": "scripts/lib/product-issue-sources.mjs"
         },
         {
           "path": "scripts/shared/news-catalog.json"
@@ -11807,6 +11870,9 @@
       "attribution": "Credit radar.cloudflare.com and link to the original upstream API/dataset.",
       "status": "terms-review",
       "references": [
+        {
+          "path": "scripts/lib/product-issue-sources.mjs"
+        },
         {
           "path": "server/worldmonitor/resilience/v1/_indicator-source-policy.ts"
         }
@@ -13557,12 +13623,15 @@
     {
       "host": "status.claude.com",
       "provider": "status.claude.com",
-      "kind": "operational-status",
+      "kind": "operational-status+structured",
       "observed": true,
       "license": "Provider terms for this service-status endpoint; verify before redistribution",
       "attribution": "Credit status.claude.com and link to the original service-status endpoint.",
       "status": "terms-review",
       "references": [
+        {
+          "path": "scripts/lib/product-issue-sources.mjs"
+        },
         {
           "path": "server/worldmonitor/infrastructure/v1/list-service-statuses.ts"
         }
@@ -13571,12 +13640,15 @@
     {
       "host": "status.cloud.google.com",
       "provider": "status.cloud.google.com",
-      "kind": "operational-status",
+      "kind": "operational-status+structured",
       "observed": true,
       "license": "Provider terms for this service-status endpoint; verify before redistribution",
       "attribution": "Credit status.cloud.google.com and link to the original service-status endpoint.",
       "status": "terms-review",
       "references": [
+        {
+          "path": "scripts/lib/product-issue-sources.mjs"
+        },
         {
           "path": "server/worldmonitor/infrastructure/v1/list-service-statuses.ts"
         }
@@ -13641,12 +13713,15 @@
     {
       "host": "status.openai.com",
       "provider": "status.openai.com",
-      "kind": "operational-status",
+      "kind": "operational-status+structured",
       "observed": true,
       "license": "Provider terms for this service-status endpoint; verify before redistribution",
       "attribution": "Credit status.openai.com and link to the original service-status endpoint.",
       "status": "terms-review",
       "references": [
+        {
+          "path": "scripts/lib/product-issue-sources.mjs"
+        },
         {
           "path": "server/worldmonitor/infrastructure/v1/list-service-statuses.ts"
         }
@@ -17541,12 +17616,15 @@
     {
       "host": "www.cisa.gov",
       "provider": "www.cisa.gov",
-      "kind": "feed",
+      "kind": "feed+structured",
       "observed": true,
       "license": "Provider terms for this feed publisher; verify before redistribution",
       "attribution": "Credit www.cisa.gov and link to the original feed publisher.",
       "status": "terms-review",
       "references": [
+        {
+          "path": "scripts/lib/product-issue-sources.mjs"
+        },
         {
           "path": "scripts/shared/news-catalog.json"
         }
@@ -17597,12 +17675,15 @@
     {
       "host": "www.cloudflarestatus.com",
       "provider": "www.cloudflarestatus.com",
-      "kind": "operational-status",
+      "kind": "operational-status+structured",
       "observed": true,
       "license": "Provider terms for this service-status endpoint; verify before redistribution",
       "attribution": "Credit www.cloudflarestatus.com and link to the original service-status endpoint.",
       "status": "terms-review",
       "references": [
+        {
+          "path": "scripts/lib/product-issue-sources.mjs"
+        },
         {
           "path": "server/worldmonitor/infrastructure/v1/list-service-statuses.ts"
         }
@@ -17771,6 +17852,20 @@
       "references": [
         {
           "path": "scripts/shared/news-catalog.json"
+        }
+      ]
+    },
+    {
+      "host": "www.cpsc.gov",
+      "provider": "www.cpsc.gov",
+      "kind": "structured",
+      "observed": true,
+      "license": "Excluded: recall notice link targets.",
+      "attribution": "Credit the US Consumer Product Safety Commission via its SaferProducts.gov dataset.",
+      "status": "excluded",
+      "references": [
+        {
+          "path": "scripts/lib/product-issue-sources.mjs"
         }
       ]
     },
@@ -19099,12 +19194,15 @@
     {
       "host": "www.githubstatus.com",
       "provider": "www.githubstatus.com",
-      "kind": "operational-status",
+      "kind": "operational-status+structured",
       "observed": true,
       "license": "Provider terms for this service-status endpoint; verify before redistribution",
       "attribution": "Credit www.githubstatus.com and link to the original service-status endpoint.",
       "status": "terms-review",
       "references": [
+        {
+          "path": "scripts/lib/product-issue-sources.mjs"
+        },
         {
           "path": "server/worldmonitor/infrastructure/v1/list-service-statuses.ts"
         }
@@ -19259,6 +19357,9 @@
       "references": [
         {
           "path": "scripts/lib/border-route-sources.mjs"
+        },
+        {
+          "path": "scripts/lib/product-issue-sources.mjs"
         },
         {
           "path": "scripts/seed-fuel-prices.mjs"
@@ -22053,6 +22154,20 @@
       ]
     },
     {
+      "host": "www.saferproducts.gov",
+      "provider": "www.saferproducts.gov",
+      "kind": "structured",
+      "observed": true,
+      "license": "US government recall data. Third-party content may have separate rights.",
+      "attribution": "Credit the US Consumer Product Safety Commission and link to the original recall notice.",
+      "status": "terms-review",
+      "references": [
+        {
+          "path": "scripts/lib/product-issue-sources.mjs"
+        }
+      ]
+    },
+    {
       "host": "www.samr.gov.cn",
       "provider": "www.samr.gov.cn",
       "kind": "structured",
@@ -23432,12 +23547,15 @@
     {
       "host": "www.vercel-status.com",
       "provider": "www.vercel-status.com",
-      "kind": "operational-status",
+      "kind": "operational-status+structured",
       "observed": true,
       "license": "Provider terms for this service-status endpoint; verify before redistribution",
       "attribution": "Credit www.vercel-status.com and link to the original service-status endpoint.",
       "status": "terms-review",
       "references": [
+        {
+          "path": "scripts/lib/product-issue-sources.mjs"
+        },
         {
           "path": "server/worldmonitor/infrastructure/v1/list-service-statuses.ts"
         }

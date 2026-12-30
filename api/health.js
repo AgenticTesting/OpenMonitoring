@@ -291,6 +291,7 @@ function fenceHealthMutations(commands, token) {
 const IRAN_EVENTS_ENABLED = (process.env.IRAN_EVENTS_ENABLED ?? 'false').toLowerCase() === 'true';
 
 const BOOTSTRAP_KEYS = {
+  productIssues:     'qa:product-issues:v1',
   earthquakes:       'seismology:earthquakes:v1',
   outages:           'infra:outages:v1',
   sectors:           'market:sectors:v2',
@@ -942,6 +943,7 @@ const SANCTIONS_SOURCE_FAILURE = {
 };
 
 const SEED_META = {
+  productIssues: { key: 'seed-meta:qa:product-issues', maxStaleMin: 15 },
   investigationsIndex: {
     key: 'seed-meta:investigations:index',
     maxStaleMin: 90,
@@ -4121,6 +4123,7 @@ const MISSING_DATA_IS_FAILURE_KEYS = new Set([
 // Keys where a present payload with meta recordCount=0 is valid, but the data
 // key itself must still exist. Do not use this set in the missing-key branch.
 const ZERO_RECORD_DATA_OK_KEYS = new Set([
+  'productIssues',
   'mediaFraming',
   'fuelShortages',
   'ukmtoIncidents',

@@ -11,6 +11,7 @@
  */
 
 export const BOOTSTRAP_CACHE_KEYS = Object.freeze({
+  productIssues: 'qa:product-issues:v1',
   ukmtoIncidents: 'maritime:ukmto-incidents:v1',
   earthquakes: 'seismology:earthquakes:v1',
   outages: 'infra:outages:v1',
@@ -175,6 +176,7 @@ const FAST_KEY_NAMES = new Set([
 ]);
 
 const ON_DEMAND_KEY_NAMES = new Set([
+  'productIssues',
   'gridDisruptionClock',
   'ukmtoIncidents',
   'cyberThreats',

@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+package worldmonitor.issues.v1;
+
+import "sebuf/http/annotations.proto";
+import "worldmonitor/issues/v1/get_product_issue.proto";
+import "worldmonitor/issues/v1/list_product_issues.proto";
+
+// Public reports of technology faults, outages, security and AI incidents.
+service IssuesService {
+  option (sebuf.http.service_config) = { base_path: "/api/issues/v1" };
+
+  // List reported product issues with source attribution and collection status.
+  rpc ListProductIssues(ListProductIssuesRequest) returns (ListProductIssuesResponse) {
+    option (sebuf.http.config) = {
+      path: "/list-product-issues"
+      method: HTTP_METHOD_GET
+    };
+  }
+
+  // Find a product issue by its published identifier.
+  rpc GetProductIssue(GetProductIssueRequest) returns (GetProductIssueResponse) {
+    option (sebuf.http.config) = {
+      path: "/get-product-issue"
+      method: HTTP_METHOD_GET
+    };
+  }
+}

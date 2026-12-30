@@ -114,6 +114,9 @@ const SOURCE_DOMAIN_MATCHERS = [
 // Keep ambiguous structured providers explicit so a new unmatched provider
 // fails the build instead of silently becoming "geopolitics".
 const SOURCE_DOMAIN_OVERRIDES = new Map([
+  ['bugzilla.mozilla.org', 'technology'],
+  ['learn.microsoft.com', 'technology'],
+  ['www.saferproducts.gov', 'technology'],
   ['data.fieldmaps.io', 'geopolitics'],
   ['Publications Office of the European Union (Official Journal)', 'geopolitics'],
   ['IODA (Georgia Tech)', 'infrastructure'],
@@ -250,6 +253,9 @@ const SOURCE_DOMAIN_OVERRIDES = new Map([
 // Keep the hostname as the traceability link, but never make it do double duty
 // as the visible provider title.
 const SOURCE_NAME_OVERRIDES = new Map([
+  ['bugzilla.mozilla.org', 'Mozilla Bugzilla'],
+  ['learn.microsoft.com', 'Microsoft Windows release health'],
+  ['www.saferproducts.gov', 'U.S. Consumer Product Safety Commission (CPSC)'],
   ['interactives.cnas.org', 'CNAS Sovereign AI Index'],
   ['epoch.ai', 'Epoch AI'],
   ['hormuz.data-tracking.net', 'UK Maritime Trade Operations (UKMTO) via hormuz.data-tracking.net'],

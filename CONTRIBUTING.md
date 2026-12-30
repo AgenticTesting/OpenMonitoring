@@ -1,6 +1,8 @@
-# Contributing to World Monitor
+# Contributing to OpenMonitoring
 
-Thank you for your interest in contributing to World Monitor! This project thrives on community contributions — whether it's code, data sources, documentation, or bug reports.
+Start with the [local dashboard](README.md#run-locally), [source inventory](SOURCES.md) and [verification instructions](SELF_HOSTING.md#verification). Target [AgenticTesting/OpenMonitoring](https://github.com/AgenticTesting/OpenMonitoring) for changes to this fork. Keep private test results, credentials and user information out of submissions. See [security reporting](SECURITY.md) for sensitive findings.
+
+The [architecture overview](ARCHITECTURE.md) describes the active application. The contribution procedures below also cover the inherited codebase. References to upstream services, product variants and deployment workflows only apply to the original project.
 
 ## Table of Contents
 

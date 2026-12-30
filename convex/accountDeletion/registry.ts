@@ -21,6 +21,11 @@ export type RegistryEntry = {
 
 export const ACCOUNT_DELETION_REGISTRY: readonly RegistryEntry[] = [
   { target: "users", action: "delete", notes: "Core profile" },
+  { target: "qaWorkspaces", action: "delete", notes: "Erase personal and team workspaces owned by this account" },
+  { target: "qaMembers", action: "delete", notes: "Erase this user's memberships and the rosters of owned workspaces" },
+  { target: "qaInvites", action: "delete", notes: "Pending invites for owned workspaces or the verified account address" },
+  { target: "qaIssues", action: "delete", notes: "Owned workspace issues. Other teams keep their records with former membership IDs only" },
+  { target: "qaEvents", action: "delete", notes: "Owned workspace history. Other teams retain comments and tests without the member profile" },
   { target: "userPreferences", action: "delete", notes: "Cloud prefs" },
   {
     target: "userPreferenceWriteRateLimits",

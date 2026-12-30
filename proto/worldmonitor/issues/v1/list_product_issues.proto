@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package worldmonitor.issues.v1;
+
+import "sebuf/http/annotations.proto";
+import "worldmonitor/issues/v1/product_issue.proto";
+
+// Collection status of a provider. Times are Unix milliseconds, or zero if unknown.
+message SourceHealth {
+  string name = 1;
+  int64 checked_at = 2 [(sebuf.http.int64_encoding) = INT64_ENCODING_NUMBER];
+  int64 last_success_at = 3 [(sebuf.http.int64_encoding) = INT64_ENCODING_NUMBER];
+  string status = 4;
+  uint32 count = 5;
+}
+
+message ListProductIssuesRequest {}
+
+// Latest published snapshot and the source checks that produced it.
+message ListProductIssuesResponse {
+  repeated ProductIssue issues = 1;
+  repeated SourceHealth sources = 2;
+  // Snapshot generation time in Unix milliseconds.
+  int64 generated_at = 3 [(sebuf.http.int64_encoding) = INT64_ENCODING_NUMBER];
+}

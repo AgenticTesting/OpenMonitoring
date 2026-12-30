@@ -1,6 +1,7 @@
 export type BootstrapTier = 'fast' | 'slow' | 'on-demand';
 
 export const BOOTSTRAP_CACHE_KEYS: Readonly<Record<string, string> & {
+  productIssues: string;
   chinaMacro: string;
   chinaReleaseCalendar: string;
   weatherAlerts: string;

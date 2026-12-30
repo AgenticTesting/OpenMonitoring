@@ -5,7 +5,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        Have an idea for World Monitor? We'd love to hear it!
+        What would help you investigate or verify issues in OpenMonitoring?
+        Use public or fictional examples. Keep credentials and private QA records out of this form.
 
   - type: dropdown
     id: area
@@ -13,11 +14,11 @@ body:
       label: Feature area
       description: Which area does this feature relate to?
       options:
-        - Map / Globe / Data layers
-        - News panels / RSS feeds
-        - AI / Intelligence analysis
-        - Market data / Crypto
-        - Desktop app
+        - Impact map and locations
+        - Public issue feed, search and filters
+        - Product coverage and source evidence
+        - Reproduction, retesting and fix verification
+        - Personal or team workspace
         - UI / UX
         - API / Backend
         - Other

@@ -19,11 +19,12 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import { dirname, join, relative as nativeRelative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MCP_CANONICAL_ENDPOINT } from '../shared/mcp-host-policy.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const relative = (root, file) => nativeRelative(root, file).split(sep).join('/');
 const PUBLIC_DIR = join(ROOT, 'public');
 
 // Paths the Cloudflare rule exempts — apex is correct and required for these.

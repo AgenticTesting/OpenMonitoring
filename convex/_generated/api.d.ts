@@ -86,6 +86,7 @@ import type * as lib_investigationValidators from "../lib/investigationValidator
 import type * as lib_iso2 from "../lib/iso2.js";
 import type * as lib_notificationDelivery from "../lib/notificationDelivery.js";
 import type * as lib_notificationEmail from "../lib/notificationEmail.js";
+import type * as lib_qa from "../lib/qa.js";
 import type * as lib_resendEmail from "../lib/resendEmail.js";
 import type * as lib_shards from "../lib/shards.js";
 import type * as lib_signupAlertValidators from "../lib/signupAlertValidators.js";
@@ -119,6 +120,7 @@ import type * as payments_subscriptionHelpers from "../payments/subscriptionHelp
 import type * as payments_unattributedPayments from "../payments/unattributedPayments.js";
 import type * as payments_webhookHandlers from "../payments/webhookHandlers.js";
 import type * as payments_webhookMutations from "../payments/webhookMutations.js";
+import type * as qaWorkspace from "../qaWorkspace.js";
 import type * as readouts_dispatch from "../readouts/dispatch.js";
 import type * as readouts_ledger from "../readouts/ledger.js";
 import type * as readouts_mcpQueries from "../readouts/mcpQueries.js";
@@ -216,6 +218,7 @@ declare const fullApi: ApiFromModules<{
   "lib/iso2": typeof lib_iso2;
   "lib/notificationDelivery": typeof lib_notificationDelivery;
   "lib/notificationEmail": typeof lib_notificationEmail;
+  "lib/qa": typeof lib_qa;
   "lib/resendEmail": typeof lib_resendEmail;
   "lib/shards": typeof lib_shards;
   "lib/signupAlertValidators": typeof lib_signupAlertValidators;
@@ -249,6 +252,7 @@ declare const fullApi: ApiFromModules<{
   "payments/unattributedPayments": typeof payments_unattributedPayments;
   "payments/webhookHandlers": typeof payments_webhookHandlers;
   "payments/webhookMutations": typeof payments_webhookMutations;
+  qaWorkspace: typeof qaWorkspace;
   "readouts/dispatch": typeof readouts_dispatch;
   "readouts/ledger": typeof readouts_ledger;
   "readouts/mcpQueries": typeof readouts_mcpQueries;

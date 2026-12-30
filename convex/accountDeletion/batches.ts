@@ -403,13 +403,37 @@ async function eraseFollows(
   return { writes, done };
 }
 
+// The owner's deletion fence closes access before the first batch. Drain all
+// children before deleting the workspace so a partial pass can always resume.
+async function eraseQaWorkspaces(ctx: MutationCtx, userId: string, budget: number) {
+  let writes = 0;
+  const owned = await ctx.db.query("qaWorkspaces")
+    .withIndex("by_owner", q => q.eq("ownerId", userId)).take(budget);
+  for (const workspace of owned) {
+    for (const table of ["qaEvents", "qaIssues", "qaInvites", "qaMembers"] as const) {
+      const rows = await ctx.db.query(table)
+        .withIndex("by_space", q => q.eq("space", workspace._id)).take(budget - writes);
+      for (const row of rows) {
+        await ctx.db.delete(row._id);
+        if (++writes === budget) return writes;
+      }
+    }
+    await ctx.db.delete(workspace._id);
+    if (++writes === budget) return writes;
+  }
+  const memberships = await ctx.db.query("qaMembers")
+    .withIndex("by_user", q => q.eq("userId", userId)).take(budget - writes);
+  for (const row of memberships) await ctx.db.delete(row._id);
+  return writes + memberships.length;
+}
+
 async function erasePersonal(
   ctx: MutationCtx,
   deletion: DeletionDoc,
   budget: number,
 ): Promise<{ writes: number; nextTableIndex: number; done: boolean }> {
   let tableIndex = deletion.personalTableIndex ?? 0;
-  let writes = 0;
+  let writes = await eraseQaWorkspaces(ctx, deletion.userId, budget);
   while (tableIndex < PERSONAL_DELETE_TABLES.length && writes < budget) {
     const table = PERSONAL_DELETE_TABLES[tableIndex];
     if (!table) break;
@@ -964,6 +988,12 @@ async function eraseEmailKeyedRows(
   const { email } = subject;
   const ownsInvite = (row: Doc<"enterpriseMembers">) => !row.userId || row.userId === subject.userId;
   let writes = 0;
+  const qaInvites = await ctx.db.query("qaInvites")
+    .withIndex("by_email", q => q.eq("email", email)).take(budget);
+  for (const invite of qaInvites) {
+    await ctx.db.delete(invite._id);
+    if (++writes >= budget) return { writes, done: false };
+  }
   const referralCredits = await ctx.db
     .query("userReferralCredits")
     .withIndex("by_refereeEmail", (q) => q.eq("refereeEmail", email))

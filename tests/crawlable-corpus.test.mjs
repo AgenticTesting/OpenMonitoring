@@ -333,6 +333,20 @@ describe('sources catalog domain assignment', () => {
     assert.equal(catalog[0].domainId, 'infrastructure');
   });
 
+  it('catalogs OpenMonitoring issue trackers and device recalls as structured technology sources', () => {
+    const hosts = ['bugzilla.mozilla.org', 'learn.microsoft.com', 'www.saferproducts.gov'];
+    const catalog = buildSourceCatalog(hosts.map(host => ({
+      host, provider: host, kind: 'structured', references: [{ path: 'scripts/lib/product-issue-sources.mjs' }],
+    })));
+    assert.equal(catalog.length, hosts.length);
+    for (const source of catalog) {
+      assert.equal(source.domainId, 'technology');
+      assert.equal(source.originCountry, 'US');
+      assert.deepEqual(source.kinds, ['structured']);
+      assert.notEqual(source.displayName, source.provider);
+    }
+  });
+
   it('assigns the structured Sequoia provider to technology', () => {
     const catalog = buildSourceCatalog([
       {

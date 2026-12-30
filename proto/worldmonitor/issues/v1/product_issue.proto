@@ -1,0 +1,55 @@
+syntax = "proto3";
+
+package worldmonitor.issues.v1;
+
+import "sebuf/http/annotations.proto";
+
+// A product named by a source, with the affected version when known.
+message AffectedProduct {
+  string brand = 1;
+  string name = 2;
+  string version = 3;
+}
+
+// Location of reported impact. The publisher's location is not evidence of impact.
+message IssueLocation {
+  string label = 1;
+  string country_code = 2;
+  double lat = 3;
+  double lon = 4;
+  string scope = 5;
+}
+
+// Attribution for one public report.
+message IssueEvidence {
+  string publisher = 1;
+  string url = 2;
+  int64 published_at = 3 [(sebuf.http.int64_encoding) = INT64_ENCODING_NUMBER];
+  string title = 4;
+}
+
+// A dated change in the reported issue.
+message IssueUpdate {
+  int64 at = 1 [(sebuf.http.int64_encoding) = INT64_ENCODING_NUMBER];
+  string text = 2;
+  string url = 3;
+}
+
+// A public technology issue and its supporting evidence. Times are Unix milliseconds.
+message ProductIssue {
+  string id = 1;
+  string title = 2;
+  string summary = 3;
+  string category = 4;
+  string severity = 5;
+  string status = 6;
+  string verification = 7;
+  int64 started_at = 8 [(sebuf.http.int64_encoding) = INT64_ENCODING_NUMBER];
+  int64 updated_at = 9 [(sebuf.http.int64_encoding) = INT64_ENCODING_NUMBER];
+  repeated AffectedProduct products = 10;
+  repeated IssueLocation locations = 11;
+  bool global_impact = 12;
+  repeated IssueEvidence evidence = 13;
+  repeated IssueUpdate updates = 14;
+  string workaround = 15;
+}

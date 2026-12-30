@@ -1,4 +1,5 @@
 import { defineConfig, loadEnv, type Plugin } from 'vite';
+import openMonitoring from './vite.openmonitoring';
 import { sentryVitePlugin } from '@sentry/vite-plugin';
 import { VitePWA } from 'vite-plugin-pwa';
 import { appChunkRuntimeCache, createDashboardPrecache } from './shared/pwa-precache';
@@ -1108,6 +1109,9 @@ function webMcpDevSecurityHeadersPlugin(): Plugin {
 }
 
 export default defineConfig(({ mode, command }) => {
+  // Bare Vite invocations must serve the same dashboard as npm run dev.
+  // Upstream client builds explicitly select their variant.
+  if (!process.env.VITE_VARIANT && process.env.VITE_DESKTOP_RUNTIME !== '1') return openMonitoring;
   const env = loadEnv(mode, process.cwd(), '');
   // Inject environment variables from .env files into process.env.
   // This ensures that API keys and other secrets in .env.local are

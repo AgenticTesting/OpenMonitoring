@@ -1,6 +1,7 @@
 # Every node_modules, not only the root one: a host pro-test/node_modules would
 # otherwise overlay the image's own install during `COPY . .`.
 **/node_modules
+.mcp.json
 dist
 .git
 .github/*

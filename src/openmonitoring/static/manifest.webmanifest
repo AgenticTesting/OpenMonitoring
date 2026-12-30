@@ -1,0 +1,10 @@
+{
+  "name": "OpenMonitoring",
+  "short_name": "OpenMonitoring",
+  "description": "Track global technology issues and verify fixes with your team.",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#090f15",
+  "theme_color": "#090f15",
+  "icons": [{"src": "/mark.svg", "type": "image/svg+xml", "sizes": "any"}]
+}

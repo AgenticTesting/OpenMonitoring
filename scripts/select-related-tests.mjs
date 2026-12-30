@@ -271,7 +271,11 @@ function main(args) {
   // The preparation `npm run test:data` gets from pretest:data. --list stays read-only.
   const dates = spawnSync(process.execPath, [join(ROOT, 'scripts/generate-docs-page-dates.mjs')], { cwd: ROOT, stdio: 'inherit' });
   if (dates.status !== 0) return dates.status ?? 1;
-  const result = spawnSync(process.execPath, [join(ROOT, 'scripts/run-data-tests.mjs'), ...runnerArgs, ...selected], { cwd: ROOT, stdio: 'inherit' });
+  // A full inventory exceeds the Windows command-line limit. Pass the
+  // very same globs used to enumerate it, as npm run test:data does.
+  const inputs = selected.length === inventory.length ? testDataPatterns(ROOT) : selected;
+  const result = spawnSync(process.execPath, [join(ROOT, 'scripts/run-data-tests.mjs'), ...runnerArgs, ...inputs], { cwd: ROOT, stdio: 'inherit' });
+  if (result.error) throw result.error;
   return result.status ?? 1;
 }
 

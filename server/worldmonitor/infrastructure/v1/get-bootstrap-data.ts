@@ -8,6 +8,8 @@ import {
 import { BOOTSTRAP_CACHE_KEYS, BOOTSTRAP_TIERS, isMultiKeyReadableKey } from '../../../_shared/cache-keys';
 // @ts-expect-error — Edge-safe JS helper
 import { sanitizeBootstrapValue, withoutRevokedCyberSources } from '../../../../api/_bootstrap-public-payload.js';
+// @ts-expect-error — Edge-safe JS helper shared with api/bootstrap.js
+import { decodeProductIssues, withoutRevokedProductIssues } from '../../../../api/_product-issues.js';
 // @ts-expect-error — Edge-safe JS helper
 import { extraCanadaAlertsCutoverReadKeys, canadaAlertsCutoverFallbackValue } from '../../../../api/_canada-alerts-cutover.js';
 // @ts-expect-error — Edge-safe JS helper, shared with api/bootstrap.js
@@ -78,13 +80,14 @@ export const getBootstrapData: InfrastructureServiceHandler['getBootstrapData'] 
         : cached.get(cacheKey);
       // Same gate as api/bootstrap.js: a malformed IMF dataset is `missing`,
       // malformed country rows are dropped. Non-IMF keys pass through.
-      const value = raw === undefined ? undefined : validateImfDataset(keyName, raw);
+      const value = keyName === 'productIssues' ? decodeProductIssues(raw)
+        : raw === undefined ? undefined : validateImfDataset(keyName, raw);
       if (value === undefined) {
         missing.push(keyName);
         continue;
       }
       let served = sanitizeBootstrapValue(keyName, value);
-      if (keyName === 'cyberIncidents') {
+      if (keyName === 'cyberIncidents' || keyName === 'productIssues') {
         // Its sources are news-digest links, so an operator revocation applies
         // here as on /api/bootstrap; an unreadable set withholds the layer.
         // The snapshot is read unprefixed (a Railway seeder publishes it), so
@@ -94,7 +97,9 @@ export const getBootstrapData: InfrastructureServiceHandler['getBootstrapData'] 
           missing.push(keyName);
           continue;
         }
-        served = withoutRevokedCyberSources(served, revoked.urls);
+        served = keyName === 'cyberIncidents'
+          ? withoutRevokedCyberSources(served, revoked.urls)
+          : withoutRevokedProductIssues(served, revoked.urls);
       }
       data[keyName] = JSON.stringify(served);
     }

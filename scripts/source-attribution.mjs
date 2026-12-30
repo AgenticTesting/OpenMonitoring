@@ -351,6 +351,9 @@ export const PROVIDER_IDENTITY_GROUPS = Object.freeze({
 });
 
 const PROVIDER_OVERRIDES = {
+  // CPSC notice links share one upstream dataset at SaferProducts.gov.
+  'cpsc.gov': { status: 'excluded' },
+  'www.cpsc.gov': { status: 'excluded' },
   'data.fieldmaps.io': {
     attribution: 'Credit "OCHA COD-AB, © OpenStreetMap contributors, U.S. Department of State, FieldMaps" and link to https://fieldmaps.io/.',
   },
@@ -2712,6 +2715,6 @@ export function runSourceAttribution({
   return 0;
 }
 
-if (process.argv[1] && process.argv[1].endsWith('scripts/source-attribution.mjs')) {
+if (process.argv[1]?.replaceAll('\\', '/').endsWith('scripts/source-attribution.mjs')) {
   process.exitCode = runSourceAttribution({ args: process.argv.slice(2) });
 }
