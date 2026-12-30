@@ -561,6 +561,8 @@ const HOST_ORIGINS = Object.freeze({
   'bitbucket.status.atlassian.com': 'AU',
   'bothsidesofthetable.com': 'US',
   'bugzilla.mozilla.org': 'US',
+  'www.openwright.ai': null,
+  'www.worlddigitalreport.com': null,
   'learn.microsoft.com': 'US',
   'breakingdefense.com': 'US',
   'budgetlab.yale.edu': 'US',
