@@ -680,6 +680,8 @@ interface EndpointRatePolicy {
 export const ENDPOINT_RATE_POLICIES: Record<string, EndpointRatePolicy> = {
   '/api/issues/v1/list-product-issues': { limit: 30, window: '60 s' },
   '/api/issues/v1/get-product-issue': { limit: 60, window: '60 s' },
+  '/api/issues/v1/search-findings': { limit: 60, window: '60 s' },
+  '/api/issues/v1/request-assessment': { limit: 3, window: '60 s' },
   '/api/cyber/v1/get-network-info': { limit: 20, window: '60 s' },
   '/api/scorecard/v1/get-five-factor-scorecard': { limit: 30, window: '60 s' },
   '/api/scorecard/v1/get-bloc-scorecard': { limit: 30, window: '60 s' },

@@ -1,9 +1,11 @@
-// Same read-only endpoints for local Vite and single-process self-hosting.
+// Same endpoints for local Vite and single-process self-hosting.
 // Production Vercel reads the independently scheduled Railway snapshot.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { resolve, sep, extname } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { isIP } from 'node:net';
+import { publishedDetail, searchPublished, submitAssessment } from '../api/_openmonitoring.js';
 
 let snapshot;
 let refresh;
@@ -35,15 +37,53 @@ async function currentSnapshot() {
   return snapshot;
 }
 
+async function assessment(request, response) {
+  const reject = status => response.writeHead(status).end('{"status":"invalid"}');
+  if (request.method !== 'POST') return response.writeHead(405, { Allow: 'POST' }).end('{}');
+  const { origin, host } = request.headers;
+  if (!host || !origin || !['https://' + host, 'http://' + host].includes(origin)
+      || ['cross-site', 'same-site'].includes(request.headers['sec-fetch-site'])) return reject(403);
+  if (request.headers['content-type']?.split(';')[0] !== 'application/json') return reject(415);
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of request) {
+    size += chunk.length;
+    if (size > 4096) return reject(413);
+    chunks.push(chunk);
+  }
+  let payload;
+  try { payload = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { return reject(400); }
+  // The production container only binds to loopback behind cloudflared.
+  const forwarded = request.headers['cf-connecting-ip'];
+  const ip = process.env.TRUST_CLOUDFLARED === 'true' && typeof forwarded === 'string' && isIP(forwarded)
+    ? forwarded : request.socket.remoteAddress;
+  response.end(JSON.stringify(await submitAssessment(payload, ip)));
+}
+
 export async function issueApi(request, response) {
   const { pathname, searchParams } = new URL(request.url, 'http://localhost');
   response.setHeader('Content-Type', 'application/json; charset=utf-8');
   response.setHeader('Cache-Control', 'no-store');
+  response.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
+  if (pathname === '/api/issues/v1/request-assessment') return assessment(request, response);
   if (request.method !== 'GET') return response.writeHead(405, { Allow: 'GET' }).end('{}');
+  const id = searchParams.get('id');
+  if (pathname === '/api/issues/v1/search-findings' ||
+      (pathname === '/api/issues/v1/get-product-issue' && id?.startsWith('ow-'))) {
+    try {
+      const result = pathname.endsWith('/search-findings')
+        ? await searchPublished({
+          ...Object.fromEntries(searchParams), page: Number(searchParams.get('page') ?? 1),
+          days: Number(searchParams.get('days') ?? 0),
+        }) : await publishedDetail(id);
+      return response.end(JSON.stringify(result));
+    } catch (error) {
+      return response.writeHead(error?.statusCode === 400 ? 400 : 503).end('{}');
+    }
+  }
   if (!['/api/issues/v1/list-product-issues', '/api/issues/v1/get-product-issue'].includes(pathname)) {
     return response.writeHead(404).end('{}');
   }
-  const id = searchParams.get('id');
   if (pathname.endsWith('/get-product-issue') && (!id || id.length > 256)) {
     return response.writeHead(400).end('{}');
   }

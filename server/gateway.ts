@@ -310,7 +310,9 @@ const RPC_CACHE_TIER: Record<string, CacheTier> = {
   '/api/market/v1/list-stored-stock-backtests': 'medium',
   '/api/infrastructure/v1/list-service-statuses': 'slow',
   '/api/issues/v1/list-product-issues': 'live',
-  '/api/issues/v1/get-product-issue': 'live',
+  '/api/issues/v1/get-product-issue': 'no-store',
+  '/api/issues/v1/search-findings': 'no-store',
+  '/api/issues/v1/request-assessment': 'no-store',
   '/api/seismology/v1/list-earthquakes': 'fast',
   '/api/infrastructure/v1/list-internet-outages': 'slow',
   // Read through the shared public URL; the seed runs every 30 minutes. 'fast'
@@ -661,6 +663,8 @@ const ACCOUNT_PRIVATE_SESSION_ERROR = 'Sign in to read account data; an API key 
 export const PUBLIC_NO_AUTH_RPC_PATHS = new Set<string>([
   '/api/issues/v1/list-product-issues',
   '/api/issues/v1/get-product-issue',
+  '/api/issues/v1/search-findings',
+  '/api/issues/v1/request-assessment',
   '/api/scorecard/v1/get-five-factor-scorecard',
   '/api/scorecard/v1/get-bloc-scorecard',
   '/api/scorecard/v1/list-five-factor-scorecards',
@@ -1467,7 +1471,7 @@ export function createDomainGateway(
     // back to a wildcard ACAO, which converted the allowlist into wildcard
     // CORS on the error path. Now we omit CORS headers and surface a 500
     // so the browser blocks any cross-origin read. See issue #3705.
-    // The issue dashboard and these anonymous GETs live on one origin. Keep
+    // The issue dashboard and its anonymous endpoints live on one origin. Keep
     // that deployment independent of the credentialed app-host allowlist.
     const publicIssueRead = pathname.startsWith('/api/issues/v1/') && PUBLIC_NO_AUTH_RPC_PATHS.has(pathname);
     let corsHeaders: Record<string, string>;
@@ -1481,7 +1485,8 @@ export function createDomainGateway(
         }
         corsHeaders = {
           'Access-Control-Allow-Origin': originalUrl.origin,
-          'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
+          'Access-Control-Allow-Methods': pathname === '/api/issues/v1/request-assessment'
+            ? 'POST, OPTIONS' : 'GET, HEAD, OPTIONS',
           'Access-Control-Allow-Headers': 'Content-Type',
           'Cross-Origin-Resource-Policy': 'same-origin',
           'Vary': 'Origin, Sec-Fetch-Site',

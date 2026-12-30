@@ -18,7 +18,16 @@ export const locationKey = (issue: ProductIssue) =>
     : issue.locations.length
       ? issue.locations.map((place) => place.label).join(', ')
       : 'Location unknown';
-export const active = (issue: ProductIssue) => issue.status !== 'resolved' && issue.status !== 'withdrawn';
+export const isFinding = (issue: ProductIssue) => issue.id.startsWith('ow-');
+export const active = (issue: ProductIssue) =>
+  !isFinding(issue) && issue.status !== 'resolved' && issue.status !== 'withdrawn';
+export const assessmentDate = (issue: ProductIssue) =>
+  new Date(issue.assessedAt || issue.startedAt).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
 export const brand = (issue: ProductIssue) =>
   issue.products[0]?.brand || issue.products[0]?.name || issue.evidence[0]?.publisher || '';
 export const textLabel = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);

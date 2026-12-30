@@ -9,4 +9,6 @@ services:
       - "127.0.0.1:${PORT:-3000}:3000"
     environment:
       CLOUDFLARE_API_TOKEN: ${CLOUDFLARE_API_TOKEN:-}
+      OPENMONITORING_TOKEN: ${OPENMONITORING_TOKEN:-}
+      TRUST_CLOUDFLARED: ${TRUST_CLOUDFLARED:-false}
     restart: unless-stopped

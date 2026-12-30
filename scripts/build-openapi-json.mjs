@@ -313,6 +313,8 @@ export function trimResponseExampleLists(spec) {
 export const SCANNER_BUNDLE_EXCLUDED_OPERATIONS = Object.freeze({
   '/api/issues/v1/list-product-issues': 'OpenMonitoring dashboard only. Documented in IssuesService, outside the upstream scanner inventory.',
   '/api/issues/v1/get-product-issue': 'OpenMonitoring report details only. Documented in IssuesService, outside the upstream scanner inventory.',
+  '/api/issues/v1/search-findings': 'OpenMonitoring public archive. Documented in IssuesService.',
+  '/api/issues/v1/request-assessment': 'OpenMonitoring assessment form. Documented in IssuesService.',
   '/api/cyber/v1/get-network-info': 'Budget: the optional cyber popup enrichment (#10186) puts the scanner bundle 1,793 bytes over its cap. The endpoint remains served and fully documented in the CyberService spec and YAML bundle.',
   '/api/intelligence/v1/list-ukraine-alerts': 'Budget: the opt-in Ukraine Sirens panel (#12363) would push the scanner bundle 2,580 bytes over its 950 KB cap. The endpoint remains served and fully documented in the IntelligenceService spec and YAML bundle.',
   '/api/economic/v1/get-national-debt': 'Budget: the National Debt Clock fiscal-balance status (#11888) puts the scanner bundle 384 bytes over its cap. The endpoint remains served, fully documented in the EconomicService spec and YAML bundle, and exposed to agents by MCP.',

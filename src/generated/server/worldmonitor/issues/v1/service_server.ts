@@ -26,6 +26,11 @@ export interface ProductIssue {
   evidence: IssueEvidence[];
   updates: IssueUpdate[];
   workaround: string;
+  runId?: string;
+  runCount?: number;
+  assessedAt?: number;
+  grade?: string;
+  score?: number;
 }
 
 export interface AffectedProduct {
@@ -69,6 +74,33 @@ export interface GetProductIssueRequest {
 
 export interface GetProductIssueResponse {
   issue?: ProductIssue;
+}
+
+export interface SearchFindingsRequest {
+  q: string;
+  page: number;
+  days: number;
+  severity: string;
+  order: string;
+}
+
+export interface SearchFindingsResponse {
+  issues: ProductIssue[];
+  total: number;
+  runs: number;
+  siteFound: boolean;
+  generatedAt: number;
+  complete: boolean;
+}
+
+export interface RequestAssessmentRequest {
+  url: string;
+  email: string;
+  publish: boolean;
+}
+
+export interface RequestAssessmentResponse {
+  status: string;
 }
 
 export interface FieldViolation {
@@ -118,6 +150,8 @@ export interface RouteDescriptor {
 export interface IssuesServiceHandler {
   listProductIssues(ctx: ServerContext, req: ListProductIssuesRequest): Promise<ListProductIssuesResponse>;
   getProductIssue(ctx: ServerContext, req: GetProductIssueRequest): Promise<GetProductIssueResponse>;
+  searchFindings(ctx: ServerContext, req: SearchFindingsRequest): Promise<SearchFindingsResponse>;
+  requestAssessment(ctx: ServerContext, req: RequestAssessmentRequest): Promise<RequestAssessmentResponse>;
 }
 
 export function createIssuesServiceRoutes(
@@ -188,6 +222,100 @@ export function createIssuesServiceRoutes(
 
           const result = await handler.getProductIssue(ctx, body);
           return new Response(JSON.stringify(result as GetProductIssueResponse), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          });
+        } catch (err: unknown) {
+          if (err instanceof ValidationError) {
+            return new Response(JSON.stringify({ violations: err.violations }), {
+              status: 400,
+              headers: { "Content-Type": "application/json" },
+            });
+          }
+          if (options?.onError) {
+            return options.onError(err, req);
+          }
+          const message = "Internal server error";
+          return new Response(JSON.stringify({ message }), {
+            status: 500,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+      },
+    },
+    {
+      method: "GET",
+      path: "/api/issues/v1/search-findings",
+      handler: async (req: Request): Promise<Response> => {
+        try {
+          const pathParams: Record<string, string> = {};
+          const url = new URL(req.url, "http://localhost");
+          const params = url.searchParams;
+          const body: SearchFindingsRequest = {
+            q: params.get("q") ?? "",
+            page: Number(params.get("page") ?? "0"),
+            days: Number(params.get("days") ?? "0"),
+            severity: params.get("severity") ?? "",
+            order: params.get("order") ?? "",
+          };
+          if (options?.validateRequest) {
+            const bodyViolations = options.validateRequest("searchFindings", body);
+            if (bodyViolations) {
+              throw new ValidationError(bodyViolations);
+            }
+          }
+
+          const ctx: ServerContext = {
+            request: req,
+            pathParams,
+            headers: Object.fromEntries(req.headers.entries()),
+          };
+
+          const result = await handler.searchFindings(ctx, body);
+          return new Response(JSON.stringify(result as SearchFindingsResponse), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          });
+        } catch (err: unknown) {
+          if (err instanceof ValidationError) {
+            return new Response(JSON.stringify({ violations: err.violations }), {
+              status: 400,
+              headers: { "Content-Type": "application/json" },
+            });
+          }
+          if (options?.onError) {
+            return options.onError(err, req);
+          }
+          const message = "Internal server error";
+          return new Response(JSON.stringify({ message }), {
+            status: 500,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+      },
+    },
+    {
+      method: "POST",
+      path: "/api/issues/v1/request-assessment",
+      handler: async (req: Request): Promise<Response> => {
+        try {
+          const pathParams: Record<string, string> = {};
+          const body = await req.json() as RequestAssessmentRequest;
+          if (options?.validateRequest) {
+            const bodyViolations = options.validateRequest("requestAssessment", body);
+            if (bodyViolations) {
+              throw new ValidationError(bodyViolations);
+            }
+          }
+
+          const ctx: ServerContext = {
+            request: req,
+            pathParams,
+            headers: Object.fromEntries(req.headers.entries()),
+          };
+
+          const result = await handler.requestAssessment(ctx, body);
+          return new Response(JSON.stringify(result as RequestAssessmentResponse), {
             status: 200,
             headers: { "Content-Type": "application/json" },
           });

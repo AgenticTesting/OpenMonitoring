@@ -8,6 +8,16 @@ The local server reads public providers directly and keeps an in-memory snapshot
 
 The QA log in this mode belongs to the current browser profile. Do not enter secrets or private customer data on a shared device. Records stay on that device if you later enable account access.
 
+## Website assessments
+
+The optional WorldDigitalReport.com archive is served from OpenWright's published findings index. The browser sends same-origin requests to `GET /api/issues/v1/search-findings` and `GET /api/issues/v1/get-product-issue`. The archive returns 50 findings per page. `days=0` includes all historical reports. The main collector's storage limits never truncate these results.
+
+Use a dedicated server-only `OPENMONITORING_TOKEN` configured on the OpenWright, World Digital Report and OpenMonitoring servers. Keep it out of Vite variables, source control and browser requests. For Compose, place it in the ignored root `.env` and recreate the service. Enable `TRUST_CLOUDFLARED=true` only when the origin is reachable exclusively through a trusted Cloudflare connector and trusted local processes. Otherwise requests share the connecting address's allowance. No credentials are needed for the original public provider feed.
+
+Deploy the publication directory and OpenWright migration, run `php artisan openmonitoring:sync --isolated` on OpenWright, and keep the Laravel scheduler active. Check the last successful reconciliation and compare the public issue count with eligible source reports. Missing publication checks disable archive results and assessment prompts. Revoke a report upstream to withdraw it. A fresh lookup should return no issue for a withdrawn ID.
+
+`POST /api/issues/v1/request-assessment` accepts a website URL, email and explicit publication choice. OpenMonitoring passes the site origin, delivery address, choice and a pseudonymous rate-limit key to World Digital Report. The default is private. A private link is specific to the request and expires. The browser gets a submission status without the link. The regular issue APIs remain read-only. To disable this integration, remove the token and recreate the OpenMonitoring service.
+
 ## Public data service
 
 Use the Vercel build with a separate scheduled Railway collector and an Upstash Redis database for continuous monitoring. Create your own resources. Do not use the original application's services or credentials.
