@@ -64,3 +64,11 @@ test('only the fork dashboard and public issue gateway are published', () => {
   const ignore = readFileSync('.vercelignore', 'utf8').split(/\r?\n/);
   for (const rule of ['middleware.ts', 'api/*', '!api/issues/**']) assert.ok(ignore.includes(rule));
 });
+test('the web image runs the public issue server without the legacy sidecar or relay', () => {
+  const runtime = readFileSync('Dockerfile', 'utf8').split(/^FROM /m).at(-1)!;
+  assert.match(runtime, /COPY --from=build \/app\/dist \.\/dist/);
+  assert.match(runtime, /COPY --from=build \/app\/runtime \.\/scripts/);
+  assert.match(runtime, /CMD \["node", "scripts\/openmonitoring-server\.mjs"\]/);
+  assert.match(runtime, /^USER node$/m);
+  assert.doesNotMatch(runtime, /sidecar|nginx|relay|LOCAL_API_RESOURCE_DIR|\/app\/shared|\/app\/api/);
+});
