@@ -17,9 +17,9 @@
 <body>
   <header class="mast">
     <a class="brand" href="/" aria-label="OpenMonitoring home"><img src="/mark.svg" alt="">Open<span>Monitoring</span></a>
-    <label class="search"><span data-icon="search"></span><input type="search" id="search" placeholder="Search brands, products or issues" aria-label="Search brands, products or issues" autocomplete="off"><kbd>/</kbd></label>
+    <label class="search"><span data-icon="search"></span><input type="search" id="search" placeholder="Search brands, websites or issues" aria-label="Search brands, websites or issues" autocomplete="off"><kbd>/</kbd></label>
     <button id="sources" class="quiet"><i class="light"></i><span id="feed-status">Connecting</span></button>
-    <button id="workspace" class="primary"><span data-icon="workspace"></span>My workspace</button>
+    <button id="assess" class="primary"><span data-icon="globe"></span>Site assessment</button>
   </header>
   <noscript>Enable JavaScript to explore reported technology failures, inspect evidence and verify fixes.</noscript>
   <main>
@@ -68,8 +68,19 @@
       </section>
     </div>
   </main>
-  <footer><span id="timestamp">Waiting for source data</span><button class="quiet" id="about">About &amp; sources</button><a href="https://github.com/AgenticTesting/OpenMonitoring" rel="noreferrer" target="_blank">Source code ↗</a></footer>
+  <footer><span id="timestamp">Waiting for source data</span><button class="quiet" id="workspace">QA workspace</button><button class="quiet" id="about">About &amp; sources</button><a href="https://github.com/AgenticTesting/OpenMonitoring" rel="noreferrer" target="_blank">Source code ↗</a></footer>
   <dialog id="detail" aria-labelledby="detail-title"></dialog>
+  <template id="assessment-template">
+    <form class="assessment-form" method="post">
+      <p>OpenWright.AI will assess your website. By default, WorldDigitalReport.com emails you a secure, temporary link to your private report as soon as the assessment is queued.</p>
+      <label>Website URL<input type="url" name="url" required maxlength="2048" placeholder="https://example.com" autocomplete="url" inputmode="url"></label>
+      <label>Email for your report<input type="email" name="email" required maxlength="254" placeholder="you@example.com" autocomplete="email"></label>
+      <label class="check"><input type="checkbox" name="permission" required>I own this website or have permission to test it.</label>
+      <label class="check"><input type="checkbox" name="publish">Publish this new report on WorldDigitalReport.com and share its findings on OpenMonitoring. Email me when it’s ready. My email address stays private.</label>
+      <div class="assessment-error" role="alert"></div>
+      <button class="primary" type="submit">Request free assessment</button>
+    </form>
+  </template>
   <script type="module" src="./main.ts"></script>
 </body>
 </html>

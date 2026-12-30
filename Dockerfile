@@ -28,6 +28,7 @@ WORKDIR /app
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/runtime ./scripts
 COPY scripts/openmonitoring-server.mjs ./scripts/
+COPY api/_openmonitoring.js ./api/
 USER node
 EXPOSE 3000
 CMD ["node", "scripts/openmonitoring-server.mjs"]

@@ -782,6 +782,94 @@ select option {
   color: var(--muted);
   gap: 12px;
 }
+.assessment-label,
+.assessment-heading {
+  padding: 12px 17px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+}
+.assessment-label {
+  color: var(--muted);
+  padding-block: 8px;
+}
+.assessment-heading {
+  background: #12272b;
+  color: #b4d5ce;
+  overflow-wrap: anywhere;
+}
+.assessment-heading h3 {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--text);
+  font-size: 16px;
+  margin-bottom: 3px;
+}
+.assessment-heading h3 span {
+  color: var(--accent);
+  font-size: 13px;
+  flex: none;
+}
+.assessment-offer {
+  text-align: center;
+  padding: 38px 22px;
+  font-size: 13px;
+}
+.assessment-offer .icon {
+  color: var(--accent);
+  width: 28px;
+  height: 28px;
+}
+.assessment-offer h3 {
+  color: var(--text);
+  font-size: 16px;
+}
+.assessment-offer p {
+  max-width: 290px;
+  margin-bottom: 5px;
+}
+.assessment-form,
+.assessment-form label {
+  display: grid;
+  gap: 16px;
+}
+.assessment-form label {
+  gap: 6px;
+  font-size: 13px;
+}
+.assessment-form label.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+}
+.assessment-form input:not([type='checkbox']) {
+  min-width: 0;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #354754;
+  border-radius: 7px;
+  background: var(--bg);
+  font-size: 16px;
+}
+.assessment-form input[type='checkbox'] {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  margin: 1px 0 0;
+  accent-color: var(--accent);
+}
+.assessment-error {
+  color: #ffaf98;
+  font-size: 13px;
+}
+.assessment-error:empty {
+  display: none;
+}
+#detail .assessment-form p,
+#detail .assessment-form .primary {
+  margin: 0;
+}
 footer {
   flex: none;
   margin-block: 0;
@@ -988,6 +1076,9 @@ dialog::backdrop {
   }
   .feed {
     max-height: 80dvh;
+  }
+  body:has(#search:not(:placeholder-shown)) .feed {
+    order: -1;
   }
   .metrics {
     gap: 8px;

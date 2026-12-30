@@ -52,4 +52,10 @@ message ProductIssue {
   repeated IssueEvidence evidence = 13;
   repeated IssueUpdate updates = 14;
   string workaround = 15;
+  // Published website assessments only. Times refer to the original report.
+  optional string run_id = 16;
+  optional uint32 run_count = 17;
+  optional int64 assessed_at = 18 [(sebuf.http.int64_encoding) = INT64_ENCODING_NUMBER];
+  optional string grade = 19;
+  optional int32 score = 20;
 }

@@ -6861,6 +6861,9 @@
       "status": "excluded",
       "references": [
         {
+          "path": "api/_openmonitoring.js"
+        },
+        {
           "path": "api/download.js"
         },
         {
@@ -21427,6 +21430,20 @@
       ]
     },
     {
+      "host": "www.openwright.ai",
+      "provider": "www.openwright.ai",
+      "kind": "structured",
+      "observed": true,
+      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
+      "attribution": "Credit www.openwright.ai and link to the original upstream API/dataset.",
+      "status": "terms-review",
+      "references": [
+        {
+          "path": "api/_openmonitoring.js"
+        }
+      ]
+    },
+    {
       "host": "www.optimistdaily.com",
       "provider": "www.optimistdaily.com",
       "kind": "feed",
@@ -23800,6 +23817,20 @@
       "references": [
         {
           "path": "server/worldmonitor/resilience/v1/_indicator-source-policy.ts"
+        }
+      ]
+    },
+    {
+      "host": "www.worlddigitalreport.com",
+      "provider": "www.worlddigitalreport.com",
+      "kind": "structured",
+      "observed": true,
+      "license": "Provider terms for this upstream API/dataset; verify before redistribution",
+      "attribution": "Credit www.worlddigitalreport.com and link to the original upstream API/dataset.",
+      "status": "terms-review",
+      "references": [
+        {
+          "path": "api/_openmonitoring.js"
         }
       ]
     },

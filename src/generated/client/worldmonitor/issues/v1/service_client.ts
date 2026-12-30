@@ -26,6 +26,11 @@ export interface ProductIssue {
   evidence: IssueEvidence[];
   updates: IssueUpdate[];
   workaround: string;
+  runId?: string;
+  runCount?: number;
+  assessedAt?: number;
+  grade?: string;
+  score?: number;
 }
 
 export interface AffectedProduct {
@@ -69,6 +74,33 @@ export interface GetProductIssueRequest {
 
 export interface GetProductIssueResponse {
   issue?: ProductIssue;
+}
+
+export interface SearchFindingsRequest {
+  q: string;
+  page: number;
+  days: number;
+  severity: string;
+  order: string;
+}
+
+export interface SearchFindingsResponse {
+  issues: ProductIssue[];
+  total: number;
+  runs: number;
+  siteFound: boolean;
+  generatedAt: number;
+  complete: boolean;
+}
+
+export interface RequestAssessmentRequest {
+  url: string;
+  email: string;
+  publish: boolean;
+}
+
+export interface RequestAssessmentResponse {
+  status: string;
 }
 
 export interface FieldViolation {
@@ -165,6 +197,59 @@ export class IssuesServiceClient {
     }
 
     return await resp.json() as GetProductIssueResponse;
+  }
+
+  async searchFindings(req: SearchFindingsRequest, options?: IssuesServiceCallOptions): Promise<SearchFindingsResponse> {
+    let path = "/api/issues/v1/search-findings";
+    const params = new URLSearchParams();
+    if (req.q != null && req.q !== "") params.set("q", String(req.q));
+    if (req.page != null && req.page !== 0) params.set("page", String(req.page));
+    if (req.days != null && req.days !== 0) params.set("days", String(req.days));
+    if (req.severity != null && req.severity !== "") params.set("severity", String(req.severity));
+    if (req.order != null && req.order !== "") params.set("order", String(req.order));
+    const url = this.baseURL + path + (params.toString() ? "?" + params.toString() : "");
+
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+      ...this.defaultHeaders,
+      ...options?.headers,
+    };
+
+    const resp = await this.fetchFn(url, {
+      method: "GET",
+      headers,
+      signal: options?.signal,
+    });
+
+    if (!resp.ok) {
+      return this.handleError(resp);
+    }
+
+    return await resp.json() as SearchFindingsResponse;
+  }
+
+  async requestAssessment(req: RequestAssessmentRequest, options?: IssuesServiceCallOptions): Promise<RequestAssessmentResponse> {
+    let path = "/api/issues/v1/request-assessment";
+    const url = this.baseURL + path;
+
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+      ...this.defaultHeaders,
+      ...options?.headers,
+    };
+
+    const resp = await this.fetchFn(url, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(req),
+      signal: options?.signal,
+    });
+
+    if (!resp.ok) {
+      return this.handleError(resp);
+    }
+
+    return await resp.json() as RequestAssessmentResponse;
   }
 
   private async handleError(resp: Response): Promise<never> {

@@ -5,6 +5,8 @@ package worldmonitor.issues.v1;
 import "sebuf/http/annotations.proto";
 import "worldmonitor/issues/v1/get_product_issue.proto";
 import "worldmonitor/issues/v1/list_product_issues.proto";
+import "worldmonitor/issues/v1/request_assessment.proto";
+import "worldmonitor/issues/v1/search_findings.proto";
 
 // Public reports of technology faults, outages, security and AI incidents.
 service IssuesService {
@@ -23,6 +25,22 @@ service IssuesService {
     option (sebuf.http.config) = {
       path: "/get-product-issue"
       method: HTTP_METHOD_GET
+    };
+  }
+
+  // Search publicly indexed World Digital Report assessments.
+  rpc SearchFindings(SearchFindingsRequest) returns (SearchFindingsResponse) {
+    option (sebuf.http.config) = {
+      path: "/search-findings"
+      method: HTTP_METHOD_GET
+    };
+  }
+
+  // Submit a free website assessment. Email-only unless explicitly published.
+  rpc RequestAssessment(RequestAssessmentRequest) returns (RequestAssessmentResponse) {
+    option (sebuf.http.config) = {
+      path: "/request-assessment"
+      method: HTTP_METHOD_POST
     };
   }
 }

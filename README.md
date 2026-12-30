@@ -20,7 +20,11 @@ The impact map and issue feed share search, severity, status, category, location
 | Production | Failed builds, broken deployments and manufacturing disruptions |
 | Network | Regional connectivity and provider network problems |
 
-Select **Track & test** to save an issue or **My workspace** to create your own. Record steps, environment, version, expected and actual results, and an optional evidence link. Retest a fix and close or reopen the issue. Private QA activity never changes a public report.
+Select **Track & test** to save an issue or **QA workspace** in the footer to create your own. Record steps, environment, version, expected and actual results, and an optional evidence link. Retest a fix and close or reopen the issue. Private QA activity never changes a public report.
+
+Search for a website or brand to see [WorldDigitalReport.com](https://www.worlddigitalreport.com/results) assessments reported by OpenWright.AI. Historical matches are grouped by assessment date, including reports outside the live time window. Each finding describes the site when it was assessed. A subsequent run may report the same issue again.
+
+Select **Site assessment** in the header to request a free assessment of a site you are authorized to test. You can also open this form when a search finds no matching website. The default delivers a private report link by email. Choosing to publish makes findings publicly searchable. Availability and request limits depend on the [assessment service](SELF_HOSTING.md#website-assessments).
 
 ## Run locally
 

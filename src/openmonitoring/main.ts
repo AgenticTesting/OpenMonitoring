@@ -1,20 +1,23 @@
-import { listProductIssues, getProductIssue } from '../services/issues';
+import { listProductIssues, getProductIssue, requestAssessment } from '../services/issues';
 import type { ProductIssue, IssueSnapshot } from '../../shared/product-issues';
 import {
   brand,
   active,
+  assessmentDate,
   categories,
   compareBy,
   dateLabel,
   day,
   elapsed,
   evidenceUrl,
+  isFinding,
   locationKey,
   matches,
   textLabel,
 } from './issues';
 import { icon } from './icons';
 import { IssueMap } from './map';
+import { FindingSearch, findingQuery } from './findings';
 
 function get<T extends HTMLElement = HTMLElement>(id: string) {
   return document.getElementById(id) as T;
@@ -59,6 +62,15 @@ let failure = false;
 let detailId = '';
 let detailRecord: ProductIssue | undefined;
 let listLimit = 50;
+const findings = new FindingSearch(
+  () => ({
+    q: findingQuery(query.value),
+    days: query.value.trim() ? 0 : Number(time.value),
+    severity: severity.value.toLowerCase(),
+    order: query.value.trim() ? 'updated' : order.value,
+  }),
+  () => render(false),
+);
 const map = new IssueMap(get('map'), (issues, name) => {
   if (issues.length === 1) {
     const original = data?.issues.find((i) => i.id === issues[0]!.id);
@@ -73,7 +85,11 @@ const map = new IssueMap(get('map'), (issues, name) => {
 
 function updateHealth() {
   const stale = data && Date.now() - data.generatedAt > 900_000;
-  const degraded = data?.sources.filter((s) => s.status !== 'ok').length;
+  const degraded =
+    data?.sources.some((s) => s.status !== 'ok') ||
+    findings.failed ||
+    findings.coverage?.complete === false ||
+    findings.results?.complete === false;
   const offline =
     failure || stale || !navigator.onLine || (data && !data.sources.some((s) => s.status === 'ok'));
   get('sources').dataset.health = offline ? 'offline' : data ? (degraded ? 'partial' : 'online') : 'loading';
@@ -140,8 +156,16 @@ function render(reset = true) {
   };
   const base = (data?.issues ?? []).filter((i) => matches(i, filters, now));
   const filtered = base.filter((i) => !chosen.size || chosen.has(i.category)).sort(compareBy(order.value));
+  const includeFindings = (!filters.query || !!findingQuery(filters.query))
+    && (!filters.state || filters.state === 'reported') && (!filters.region || filters.region === 'unknown');
+  const bugCount = includeFindings ? findings.results?.total ?? 0 : 0;
+  const findingCount = !chosen.size || chosen.has('bug') ? bugCount : 0;
   if (focus && !filtered.some((i) => focus?.ids.has(i.id))) focus = undefined;
   shown = focus ? filtered.filter((i) => focus!.ids.has(i.id)) : filtered;
+  if (!focus && findingCount) {
+    shown = [...findings.results!.issues, ...shown];
+    if (!filters.query) shown.sort(compareBy(order.value));
+  }
   const selection = get('selection');
   selection.hidden = !focus;
   if (focus) {
@@ -152,7 +176,9 @@ function render(reset = true) {
     remove.append(icon('close'));
     selection.replaceChildren(remove);
   }
-  get('total').textContent = data ? String(shown.length) : '';
+  get('total').textContent = data || findings.results
+    ? String(focus ? shown.length : filtered.length + findingCount)
+    : '';
   get('metrics').replaceChildren(
     metric('Active issues', filtered.filter(active).length, 'pulse'),
     metric(
@@ -163,8 +189,8 @@ function render(reset = true) {
     metric('New in 24 hours', filtered.filter((i) => i.startedAt > now - day).length, 'clock'),
     metric('Resolved', filtered.filter((i) => i.status === 'resolved').length, 'check'),
   );
-  get('mapped').textContent = data
-    ? filtered.filter((i) => i.locations.length).length + ' of ' + filtered.length + ' mapped'
+  get('mapped').textContent = data || findings.results
+    ? filtered.filter((i) => i.locations.length).length + ' of ' + (filtered.length + findingCount) + ' mapped'
     : '';
   get('categories').replaceChildren(
     ...Object.entries(categories).map(([id, name]) => {
@@ -182,7 +208,9 @@ function render(reset = true) {
       b.append(
         icon(id),
         el('span', '', name),
-        el('b', '', data ? String(base.filter((i) => i.category === id).length) : '—'),
+        el('b', '', data || findings.results
+          ? String(base.filter((i) => i.category === id).length + (id === 'bug' ? bugCount : 0))
+          : '—'),
       );
       return b;
     }),
@@ -197,12 +225,13 @@ function render(reset = true) {
     list.scrollTop = 0;
     listLimit = 50;
   }
-  renderList();
+  renderList(!focus && findingCount > (findings.results?.issues.length ?? 0));
   updateHealth();
 }
 
 function issueRow(issue: ProductIssue) {
   const row = button('issue', '', () => showIssue(issue));
+  const assessed = isFinding(issue);
   row.dataset.risk = issue.severity;
   const head = el('span', 'issue-head');
   const badge = el('span', 'badge', textLabel(issue.severity));
@@ -210,27 +239,90 @@ function issueRow(issue: ProductIssue) {
   head.append(
     badge,
     el('span', 'kind', categories[issue.category] || issue.category),
-    el('time', '', elapsed(issue.updatedAt, Date.now())),
+    el('time', '', assessed ? assessmentDate(issue) : elapsed(issue.updatedAt, Date.now())),
   );
   const bottom = el('span', 'issue-bottom');
-  bottom.append(el('strong', '', brand(issue)), el('span', 'state', textLabel(issue.status)));
-  bottom.append(el('span', 'where', locationKey(issue)));
+  bottom.append(el('strong', '', assessed ? siteName(issue) : brand(issue)));
+  if (assessed) bottom.append(el('span', 'state', 'Assessed by OpenWright.AI'));
+  else bottom.append(el('span', 'state', textLabel(issue.status)), el('span', 'where', locationKey(issue)));
   row.append(head, el('span', 'issue-title', issue.title), bottom);
   return row;
 }
 
-function renderList() {
-  const rows = shown.slice(0, listLimit).map(issueRow);
-  list.replaceChildren(...rows);
-  if (shown.length > listLimit)
-    list.append(
-      button('load-more', 'Show more issues', () => {
-        const index = listLimit;
-        listLimit += 50;
-        renderList();
-        list.querySelectorAll<HTMLButtonElement>('.issue')[index]?.focus({ preventScroll: true });
-      }),
+function siteName(issue: ProductIssue) {
+  return textLabel(issue.products[0]?.name || brand(issue));
+}
+
+function assessmentRating(issue: ProductIssue) {
+  return [issue.grade, issue.score != null && issue.score >= 0 ? issue.score + '/100' : ''].filter(Boolean).join(' · ');
+}
+
+function runHeading(issue: ProductIssue) {
+  const heading = el('div', 'assessment-heading');
+  const title = el('h3', '', siteName(issue));
+  const rating = assessmentRating(issue);
+  if (rating) title.append(el('span', '', rating));
+  const count = issue.runCount === 1 ? '1 issue' : issue.runCount + ' issues';
+  heading.append(title, el('span', '', count + ' · Assessed ' + assessmentDate(issue)));
+  return heading;
+}
+
+function canOfferAssessment() {
+  const result = findings.results;
+  if (!result?.complete || !findings.coverage?.complete || result.siteFound !== false || result.total !== 0) return false;
+  if (!navigator.onLine || !data || failure || severity.value || state.value || region.value || chosen.size) return false;
+  if (!findingQuery(query.value)) return false;
+  const all = { query: query.value.trim(), days: 0, state: '', severity: '', region: '', categories: new Set<string>() };
+  return !data.issues.some((issue) => matches(issue, all, Date.now()));
+}
+
+function renderList(moreFindings: boolean) {
+  const searching = !!query.value.trim();
+  list.replaceChildren();
+  if (searching && shown[0] && isFinding(shown[0])) {
+    list.append(el('div', 'assessment-label', 'Website assessments · All history'));
+  }
+  for (const [index, issue] of shown.slice(0, listLimit).entries()) {
+    if (searching && isFinding(issue) && (index === 0 || issue.runId !== shown[index - 1]?.runId)) {
+      list.append(runHeading(issue));
+    }
+    list.append(issueRow(issue));
+  }
+  if (moreFindings || shown.length > listLimit) {
+    const more = button('load-more', 'Show more issues', async () => {
+      const index = listLimit;
+      if (moreFindings) {
+        more.disabled = true;
+        more.textContent = 'Loading…';
+        if (!(await findings.load())) return;
+      }
+      listLimit += 50;
+      render(false);
+      list.querySelectorAll<HTMLButtonElement>('.issue')[index]?.focus({ preventScroll: true });
+    });
+    list.append(more);
+  }
+  if (searching && findings.loading) {
+    list.append(el('div', 'empty', 'Searching website assessments…'));
+    return;
+  }
+  if (searching && (findings.failed || findings.results?.complete === false)) {
+    const notice = el('div', 'empty', 'Website assessment history is incomplete.');
+    notice.append(button('text-button', 'Retry search', () => void findings.refresh()));
+    list.append(notice);
+    return;
+  }
+  if (searching && canOfferAssessment()) {
+    const offer = el('div', 'empty assessment-offer');
+    offer.append(
+      icon('globe'),
+      el('h3', '', 'No public assessment found'),
+      el('p', '', 'Check your website for bugs with OpenWright.AI. Get a private report by email.'),
+      button('primary', 'Get a free assessment', showAssessmentForm),
     );
+    list.append(offer);
+    return;
+  }
   if (!shown.length) {
     const empty = el(
       'div',
@@ -262,6 +354,56 @@ function showModal(title: string, context: string) {
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
 }
+function showAssessmentForm() {
+  showModal('Free website assessment', 'OpenWright.AI');
+  dialog.append(get<HTMLTemplateElement>('assessment-template').content.cloneNode(true));
+  const form = dialog.querySelector<HTMLFormElement>('.assessment-form')!;
+  const website = form.querySelector<HTMLInputElement>('[name=url]')!;
+  const submit = form.querySelector<HTMLButtonElement>('button')!;
+  const error = form.querySelector<HTMLElement>('[role=alert]')!;
+  const candidate = findingQuery(query.value);
+  if (/^[\w.-]+\.[a-z]{2,}$/i.test(candidate)) website.value = 'https://' + candidate;
+  website.focus();
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (submit.disabled) return;
+    const site = evidenceUrl(website.value.trim());
+    if (!site) {
+      error.textContent = 'Enter a public website URL without credentials.';
+      return;
+    }
+    const values = new FormData(form);
+    const publish = values.has('publish');
+    const inputs = form.querySelectorAll('input');
+    inputs.forEach((input) => (input.disabled = true));
+    submit.disabled = true;
+    submit.textContent = 'Requesting…';
+    error.textContent = '';
+    const { status } = await requestAssessment({
+      url: new URL(site).origin,
+      email: String(values.get('email')).trim(),
+      publish,
+    }).catch(() => ({ status: 'unavailable' }));
+    if (!dialog.open || !form.isConnected) return;
+    if (status === 'queued') {
+      showModal('Assessment requested', 'OpenWright.AI');
+      dialog.append(el('p', '', publish
+        ? 'You chose to share the findings publicly. WorldDigitalReport.com will email you when the report is ready.'
+        : 'WorldDigitalReport.com is sending you a secure, temporary link by email now. The page shows a pending status and refreshes automatically when your private report is ready.'));
+      return;
+    }
+    inputs.forEach((input) => (input.disabled = false));
+    submit.disabled = false;
+    submit.textContent = 'Request free assessment';
+    error.textContent = status === 'invalid'
+      ? 'Check the website URL and email address.'
+      : status === 'rate_limited'
+        ? 'Too many requests. Please try again later.'
+        : status === 'in_progress'
+          ? 'An assessment is already in progress for this website. Please try again later.'
+          : 'We could not confirm the request. Please try again later.';
+  });
+}
 function section(name: string) {
   dialog.append(el('h3', '', name));
 }
@@ -277,6 +419,7 @@ function setLink(id: string) {
   history.replaceState(null, '', url);
 }
 dialog.addEventListener('close', () => {
+  dialog.querySelector('.assessment-form')?.remove();
   if (detailId) setLink('');
   detailId = '';
   detailRecord = undefined;
@@ -313,11 +456,20 @@ function showIssue(issue: ProductIssue) {
   const verification =
     issue.verification === 'acknowledged' ? 'Officially acknowledged' : textLabel(issue.verification);
   fact('Evidence', verification);
-  fact('Status', textLabel(issue.status));
+  fact('Status', isFinding(issue) ? 'Observed during assessment' : textLabel(issue.status));
   fact('Severity', textLabel(issue.severity));
   fact('Impact', locationKey(issue));
-  fact('Reported', dateLabel(issue.startedAt));
-  fact('Updated', dateLabel(issue.updatedAt));
+  if (isFinding(issue)) {
+    fact('Assessed', dateLabel(issue.assessedAt || issue.startedAt));
+    if (issue.runCount != null) fact('Issues in assessment', String(issue.runCount));
+    const rating = assessmentRating(issue);
+    if (rating) fact('Website score', rating);
+    fact('Source', 'WorldDigitalReport.com');
+    fact('Reported by', 'OpenWright.AI');
+  } else {
+    fact('Reported', dateLabel(issue.startedAt));
+    fact('Updated', dateLabel(issue.updatedAt));
+  }
   if (issue.products.length) {
     section('Affected products');
     for (const p of issue.products)
@@ -378,7 +530,21 @@ function showSources() {
   );
   for (const s of data?.sources ?? [])
     fact(s.name, (s.status === 'ok' ? 'Available' : textLabel(s.status)) + ' · ' + dateLabel(s.lastSuccessAt));
-  if (!data?.sources.length) dialog.append(el('p', '', 'No coverage data available yet.'));
+  const history = findings.coverage;
+  fact(
+    'WorldDigitalReport.com',
+    history
+      ? (history.complete ? 'Available' : 'Partial coverage')
+      : findings.failed ? 'Unavailable' : 'Connecting',
+  );
+  const totals = history
+    ? history.total.toLocaleString() + (history.total === 1 ? ' finding' : ' findings') + ' from '
+      + history.runs.toLocaleString() + (history.runs === 1 ? ' assessment. ' : ' assessments. ')
+      + 'Archive updated ' + dateLabel(history.generatedAt) + '. '
+    : '';
+  dialog.append(
+    el('p', 'sub', totals + 'Reported by OpenWright.AI. Website findings describe the assessment date and are excluded from live incident metrics.'),
+  );
   section('Attribution');
   dialog.append(
     el(
@@ -404,12 +570,14 @@ function resetFilters() {
   chosen.clear();
   focus = undefined;
   map.reset();
+  findings.search();
   render();
 }
 
 async function refresh(initial = false) {
   if (busy) return;
   busy = true;
+  const coverage = findings.refresh();
   try {
     const next = await listProductIssues();
     if (!next.generatedAt || !Array.isArray(next.issues) || !Array.isArray(next.sources))
@@ -419,13 +587,17 @@ async function refresh(initial = false) {
     setRegions();
   } catch {
     failure = true;
-  } finally {
-    busy = false;
   }
   render(false);
+  await coverage;
+  busy = false;
   if (initial) document.documentElement.dataset.wmInitialDataReady = 'true';
-  if (detailId && dialog.open && data && !failure) {
-    const current = data.issues.find((i) => i.id === detailId);
+  if (detailId && dialog.open && detailRecord && (isFinding(detailRecord) || !failure)) {
+    const opened = detailId;
+    const current = isFinding(detailRecord)
+      ? await getProductIssue(opened).catch(() => undefined)
+      : data?.issues.find((i) => i.id === opened);
+    if (detailId !== opened || !dialog.open) return;
     if (!current || current.status === 'withdrawn') dialog.close();
     else if (JSON.stringify(current) !== JSON.stringify(detailRecord)) showIssue(current);
   }
@@ -443,6 +615,8 @@ async function refresh(initial = false) {
 for (const field of [state, severity, time, region, order, query])
   field.addEventListener('input', () => {
     focus = undefined;
+    if (field === query || field === severity || field === time || field === order)
+      findings.search(field === query && !!query.value.trim());
     render();
   });
 get('clear').onclick = resetFilters;
@@ -454,6 +628,7 @@ get('all-categories').onclick = () => {
 get('expand').onclick = () => setExpanded(!document.body.classList.contains('expanded'));
 get('sources').onclick = showSources;
 get('about').onclick = showSources;
+get('assess').onclick = showAssessmentForm;
 get('workspace').onclick = () => void workspace();
 document.addEventListener('keydown', (e) => {
   if (document.querySelector('dialog[open]')) return;
@@ -464,7 +639,7 @@ document.addEventListener('keydown', (e) => {
   }
 });
 window.addEventListener('online', () => void refresh());
-window.addEventListener('offline', updateHealth);
+window.addEventListener('offline', () => render(false));
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) void refresh();
 });
